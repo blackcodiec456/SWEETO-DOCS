@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import AITrigger from './AITrigger';
 
-const ContratTravailForm = ({ data, onChange, isDark }) => {
+const ContratTravailForm = ({ data, onChange, isDark, onAITrigger }) => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     onChange({ ...data, [name]: value });
@@ -38,13 +39,13 @@ const ContratTravailForm = ({ data, onChange, isDark }) => {
                 <option value="CDI">CDI (Durée Indéterminée)</option>
              </select>
           </div>
-          <div><label className={labelClass}>Poste occupé</label><input type="text" name="jobTitle" value={data.jobTitle || ''} onChange={handleChange} className={inputClass} /></div>
+          <div><label className={labelClass}>Poste occupé <AITrigger fieldName="Contenu du document" onClick={onAITrigger} /></label><input type="text" name="jobTitle" value={data.jobTitle || ''} onChange={handleChange} className={inputClass} /></div>
           <div><label className={labelClass}>Salaire Net Mensuel (FCFA)</label><input type="number" name="salary" value={data.salary || ''} onChange={handleChange} className={inputClass} /></div>
           <div><label className={labelClass}>Date de début</label><input type="date" name="startDate" value={data.startDate || ''} onChange={handleChange} className={inputClass} /></div>
           {data.contractType === 'CDD' && (
             <div><label className={labelClass}>Durée (Mois)</label><input type="number" name="duration" value={data.duration || ''} onChange={handleChange} className={inputClass} /></div>
           )}
-          <div><label className={labelClass}>Lieu de travail</label><input type="text" name="location" value={data.location || ''} onChange={handleChange} className={inputClass} /></div>
+          <div><label className={labelClass}>Lieu de travail <AITrigger fieldName="Clause spécifique" onClick={onAITrigger} /></label><input type="text" name="location" value={data.location || ''} onChange={handleChange} className={inputClass} /></div>
         </div>
       </div>
     </motion.div>

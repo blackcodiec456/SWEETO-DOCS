@@ -6,6 +6,7 @@ import ResiliationForm from './components/ResiliationForm';
 import FactureForm from './components/FactureForm';
 import AdvancedInvoiceBuilder from './components/AdvancedInvoiceBuilder';
 import AICompanion from './components/AICompanion';
+import AITrigger from './components/AITrigger';
 import ImportModal from './components/ImportModal';
 import ContratBailForm from './components/ContratBailForm';
 import ContratTravailForm from './components/ContratTravailForm';
@@ -1131,6 +1132,12 @@ export default function App() {
   const [isDark, setIsDark] = useState(false);
   const [showCvPreview, setShowCvPreview] = useState(false);
   const [showAIGenerator, setShowAIGenerator] = useState(false);
+  const [activeAITarget, setActiveAITarget] = useState(null);
+
+  const handleAITrigger = (field) => {
+    setActiveAITarget(field);
+    setShowAIGenerator(true);
+  };
   const [showImportModal, setShowImportModal] = useState(false);
 
   const handleAIGenerate = (aiData) => {
@@ -1709,7 +1716,7 @@ export default function App() {
                  </div>
                </div>
                <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
-                  <FormComponent data={data} onChange={setData} isDark={isDark} />
+                  <FormComponent data={data} onChange={setData} isDark={isDark} onAITrigger={handleAITrigger} />
                </div>
             </div>
             <div className={`flex-1 p-4 lg:p-8 flex flex-col overflow-hidden ${isDark ? 'bg-[#0f1419]' : 'bg-gray-100'}`}>
@@ -2028,7 +2035,7 @@ export default function App() {
                 <div className="grid md:grid-cols-2 gap-5">
                   <div><label className={labelClass}>Prénom *</label><input type="text" placeholder="ex: Kouamé" value={cvData.firstName} onChange={(e) => setCvData({ ...cvData, firstName: e.target.value })} className={inputClass} /></div>
                   <div><label className={labelClass}>Nom *</label><input type="text" placeholder="ex: KONÉ" value={cvData.lastName} onChange={(e) => setCvData({ ...cvData, lastName: e.target.value })} className={inputClass} /></div>
-                  <div className="md:col-span-2"><label className={labelClass}>Poste visé *</label><input type="text" placeholder="ex: Comptable Senior, Ingénieur Informatique..." value={cvData.jobTitle} onChange={(e) => setCvData({ ...cvData, jobTitle: e.target.value })} className={inputClass} /></div>
+                  <div className="md:col-span-2"><label className={labelClass}>Poste visé * <AITrigger fieldName="Votre Métier" onClick={handleAITrigger} /></label><input type="text" placeholder="ex: Comptable Senior, Ingénieur Informatique..." value={cvData.jobTitle} onChange={(e) => setCvData({ ...cvData, jobTitle: e.target.value })} className={inputClass} /></div>
                   <div><label className={labelClass}>Téléphone</label><input type="tel" placeholder="ex: +225 07 00 00 00 00" value={cvData.phone} onChange={(e) => setCvData({ ...cvData, phone: e.target.value })} className={inputClass} /></div>
                   <div><label className={labelClass}>Email</label><input type="email" placeholder="ex: kouame.kone@gmail.com" value={cvData.email} onChange={(e) => setCvData({ ...cvData, email: e.target.value })} className={inputClass} /></div>
                   <div><label className={labelClass}>Adresse</label><input type="text" placeholder="ex: Cocody, Abidjan" value={cvData.address} onChange={(e) => setCvData({ ...cvData, address: e.target.value })} className={inputClass} /></div>
@@ -2057,7 +2064,13 @@ export default function App() {
                       {cvData.experiences.length > 1 && <button onClick={() => removeExperience(exp.id)} className="text-red-400 hover:text-red-300 text-sm font-medium">Supprimer</button>}
                     </div>
                     <div className="grid md:grid-cols-2 gap-5">
-                      <div><label className={labelClass}>Intitulé du poste *</label><input type="text" placeholder="ex: Responsable Commercial" value={exp.title} onChange={(e) => updateExperience(exp.id, 'title', e.target.value)} className={inputClass} /></div>
+                      <div className="md:col-span-2">
+                        <label className={labelClass}>
+                          Titre du poste
+                          <AITrigger fieldName="Expériences (en bref)" onClick={handleAITrigger} />
+                        </label>
+                        <input type="text" placeholder="ex: Responsable Commercial" value={exp.title} onChange={(e) => updateExperience(exp.id, 'title', e.target.value)} className={inputClass} />
+                      </div>
                       <div><label className={labelClass}>Entreprise *</label><input type="text" placeholder="ex: Orange CI" value={exp.company} onChange={(e) => updateExperience(exp.id, 'company', e.target.value)} className={inputClass} /></div>
                       <div><label className={labelClass}>Ville</label><input type="text" placeholder="ex: Abidjan" value={exp.city} onChange={(e) => updateExperience(exp.id, 'city', e.target.value)} className={inputClass} /></div>
                       <div><label className={labelClass}>Début</label><input type="text" placeholder="ex: Jan 2020" value={exp.start} onChange={(e) => updateExperience(exp.id, 'start', e.target.value)} className={inputClass} /></div>
@@ -2086,7 +2099,13 @@ export default function App() {
                       {cvData.formations.length > 1 && <button onClick={() => removeFormation(form.id)} className="text-red-400 hover:text-red-300 text-sm font-medium">Supprimer</button>}
                     </div>
                     <div className="grid md:grid-cols-2 gap-5">
-                      <div><label className={labelClass}>Diplôme / Titre *</label><input type="text" placeholder="ex: Master en Finance" value={form.diploma} onChange={(e) => updateFormation(form.id, 'diploma', e.target.value)} className={inputClass} /></div>
+                      <div className="md:col-span-2">
+                        <label className={labelClass}>
+                          Diplôme / Formation
+                          <AITrigger fieldName="Diplômes" onClick={handleAITrigger} />
+                        </label>
+                        <input type="text" placeholder="ex: Master en Finance" value={form.diploma} onChange={(e) => updateFormation(form.id, 'diploma', e.target.value)} className={inputClass} />
+                      </div>
                       <div><label className={labelClass}>Établissement *</label><input type="text" placeholder="ex: Université FHB" value={form.school} onChange={(e) => updateFormation(form.id, 'school', e.target.value)} className={inputClass} /></div>
                       <div><label className={labelClass}>Ville</label><input type="text" placeholder="ex: Abidjan" value={form.city} onChange={(e) => updateFormation(form.id, 'city', e.target.value)} className={inputClass} /></div>
                       <div><label className={labelClass}>Année d'obtention</label><input type="text" placeholder="ex: 2022" value={form.year} onChange={(e) => updateFormation(form.id, 'year', e.target.value)} className={inputClass} /></div>
@@ -2223,7 +2242,7 @@ export default function App() {
              </div>
              
              <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
-                <FactureForm data={factureData} onChange={setFactureData} isDark={isDark} />
+                <FactureForm data={factureData} onChange={setFactureData} isDark={isDark} onAITrigger={handleAITrigger} />
              </div>
           </div>
           
@@ -2456,7 +2475,7 @@ export default function App() {
              </div>
              
              <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
-                <QuittanceForm data={quittanceData} onChange={setQuittanceData} isDark={isDark} />
+                <QuittanceForm data={quittanceData} onChange={setQuittanceData} isDark={isDark} onAITrigger={handleAITrigger} />
              </div>
           </div>
           
@@ -2549,7 +2568,7 @@ export default function App() {
              </div>
              
              <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
-                <PaieForm data={paieData} onChange={setPaieData} isDark={isDark} />
+                <PaieForm data={paieData} onChange={setPaieData} isDark={isDark} onAITrigger={handleAITrigger} />
              </div>
           </div>
           
@@ -2674,7 +2693,7 @@ export default function App() {
              </div>
              
              <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
-                <AttestationForm data={attestationData} onChange={setAttestationData} isDark={isDark} />
+                <AttestationForm data={attestationData} onChange={setAttestationData} isDark={isDark} onAITrigger={handleAITrigger} />
              </div>
           </div>
           
@@ -2779,7 +2798,7 @@ export default function App() {
              </div>
              
              <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
-                <ResiliationForm data={resiliationData} onChange={setResiliationData} isDark={isDark} />
+                <ResiliationForm data={resiliationData} onChange={setResiliationData} isDark={isDark} onAITrigger={handleAITrigger} />
              </div>
           </div>
           
@@ -2905,7 +2924,7 @@ export default function App() {
                   <div><label className={labelClass}>Nom du recruteur (optionnel)</label><input type="text" placeholder="ex: M. COULIBALY, Mme BAMBA..." value={lettreData.recruiterName} onChange={(e) => setLettreData({ ...lettreData, recruiterName: e.target.value })} className={inputClass} /></div>
                   <div><label className={labelClass}>Adresse de l'entreprise</label><input type="text" placeholder="ex: Plateau, Avenue Noguès" value={lettreData.companyAddress} onChange={(e) => setLettreData({ ...lettreData, companyAddress: e.target.value })} className={inputClass} /></div>
                   <div><label className={labelClass}>Ville de l'entreprise</label><input type="text" placeholder="ex: Abidjan" value={lettreData.companyCity} onChange={(e) => setLettreData({ ...lettreData, companyCity: e.target.value })} className={inputClass} /></div>
-                  <div><label className={labelClass}>Objet de la lettre *</label><input type="text" placeholder="ex: Candidature au poste de Comptable Réf. 2024/001" value={lettreData.letterSubject} onChange={(e) => setLettreData({ ...lettreData, letterSubject: e.target.value })} className={inputClass} /></div>
+                  <div><label className={labelClass}>Objet de la lettre * <AITrigger fieldName="Sujet de la lettre" onClick={handleAITrigger} /></label><input type="text" placeholder="ex: Candidature au poste de Comptable Réf. 2024/001" value={lettreData.letterSubject} onChange={(e) => setLettreData({ ...lettreData, letterSubject: e.target.value })} className={inputClass} /></div>
                 </div>
                 <div className="mt-8 flex justify-between">
                   <button onClick={() => setLettreTab('coordonnees')} className={`px-6 py-3 rounded-lg font-semibold transition ${isDark ? 'bg-[#2a3142] hover:bg-[#3a4152] text-white' : 'bg-gray-200 hover:bg-gray-300 text-gray-900'}`}>← Précédent</button>
@@ -2919,12 +2938,12 @@ export default function App() {
                 <h2 className={`text-2xl font-bold mb-8 ${isDark ? 'text-white' : 'text-gray-900'}`}>Contenu de votre lettre</h2>
                 <div className="space-y-6">
                   <div>
-                    <h3 className={`text-lg font-semibold mb-1 ${isDark ? 'text-white' : 'text-gray-900'}`}>Introduction</h3>
+                    <h3 className={`text-lg font-semibold mb-1 ${isDark ? 'text-white' : 'text-gray-900'}`}>Introduction <AITrigger fieldName="Points clés à mentionner" onClick={handleAITrigger} /></h3>
                     <p className={`text-sm mb-3 ${isDark ? 'text-gray-500' : 'text-gray-500'}`}>Présentez-vous et expliquez la raison de votre candidature.</p>
                     <textarea rows="4" placeholder="ex: Suite à votre annonce parue sur le site de votre entreprise..." value={lettreData.introduction} onChange={(e) => setLettreData({ ...lettreData, introduction: e.target.value })} className={inputClass} />
                   </div>
                   <div>
-                    <h3 className={`text-lg font-semibold mb-1 ${isDark ? 'text-white' : 'text-gray-900'}`}>Paragraphe 1 — Vos compétences et expériences</h3>
+                    <h3 className={`text-lg font-semibold mb-1 ${isDark ? 'text-white' : 'text-gray-900'}`}>Paragraphe 1 — Vos compétences et expériences <AITrigger fieldName="Points clés à mentionner" onClick={handleAITrigger} /></h3>
                     <p className={`text-sm mb-3 ${isDark ? 'text-gray-500' : 'text-gray-500'}`}>Mettez en avant vos compétences clés et réalisations pertinentes.</p>
                     <textarea rows="4" placeholder="ex: Au cours de mes [X] années d'expérience..." value={lettreData.paragraph1} onChange={(e) => setLettreData({ ...lettreData, paragraph1: e.target.value })} className={inputClass} />
                   </div>
@@ -3031,6 +3050,8 @@ export default function App() {
                 formData={getCurrentData()} 
                 onApplyData={handleAIGenerate} 
                 onClose={() => setShowAIGenerator(false)} 
+                prefillMention={activeAITarget}
+                clearPrefill={() => setActiveAITarget(null)}
               />
             </div>
           )}

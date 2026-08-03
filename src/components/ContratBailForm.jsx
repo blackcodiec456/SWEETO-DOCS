@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import AITrigger from './AITrigger';
 
-const ContratBailForm = ({ data, onChange, isDark }) => {
+const ContratBailForm = ({ data, onChange, isDark, onAITrigger }) => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     onChange({ ...data, [name]: value });
@@ -32,8 +33,8 @@ const ContratBailForm = ({ data, onChange, isDark }) => {
       <div className={sectionClass}>
         <h3 className={`text-md font-bold mb-3 ${isDark ? 'text-white' : 'text-gray-900'}`}>Le Logement</h3>
         <div className="space-y-4">
-          <div><label className={labelClass}>Situation Géographique (Commune, Quartier)</label><input type="text" name="locationAddress" value={data.locationAddress || ''} onChange={handleChange} className={inputClass} /></div>
-          <div><label className={labelClass}>Description (ex: Appartement 3 pièces)</label><input type="text" name="description" value={data.description || ''} onChange={handleChange} className={inputClass} /></div>
+          <div><label className={labelClass}>Situation Géographique (Commune, Quartier) <AITrigger fieldName="Contenu du document" onClick={onAITrigger} /></label><input type="text" name="locationAddress" value={data.locationAddress || ''} onChange={handleChange} className={inputClass} /></div>
+          <div><label className={labelClass}>Description (ex: Appartement 3 pièces) <AITrigger fieldName="Clause spécifique" onClick={onAITrigger} /></label><input type="text" name="description" value={data.description || ''} onChange={handleChange} className={inputClass} /></div>
         </div>
       </div>
       <div className={sectionClass}>

@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import AITrigger from './AITrigger';
 
-const QuittanceForm = ({ data, onChange, isDark }) => {
+const QuittanceForm = ({ data, onChange, isDark, onAITrigger }) => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     onChange({ ...data, [name]: value });
@@ -38,7 +39,7 @@ const QuittanceForm = ({ data, onChange, isDark }) => {
       <div className={sectionClass}>
         <h3 className={sectionTitleClass}>👤 Le Locataire</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div><label className={labelClass}>Nom du Locataire</label><input type="text" name="locataireName" value={data.locataireName || ''} onChange={handleChange} className={inputClass} placeholder="Ex: M. Jean" /></div>
+          <div><label className={labelClass}>Nom du Locataire <AITrigger fieldName="Nom du locataire" onClick={onAITrigger} /></label><input type="text" name="locataireName" value={data.locataireName || ''} onChange={handleChange} className={inputClass} placeholder="Ex: M. Jean" /></div>
           <div><label className={labelClass}>Adresse du bien loué</label><input type="text" name="locataireAddress" value={data.locataireAddress || ''} onChange={handleChange} className={inputClass} placeholder="Ex: Yopougon Toits Rouges" /></div>
         </div>
       </div>
@@ -46,8 +47,8 @@ const QuittanceForm = ({ data, onChange, isDark }) => {
       <div className={sectionClass}>
         <h3 className={sectionTitleClass}>💰 Détails du Paiement</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div><label className={labelClass}>Période (Mois/Année)</label><input type="text" name="periode" value={data.periode || ''} onChange={handleChange} className={inputClass} placeholder="Ex: Janvier 2024" /></div>
-          <div><label className={labelClass}>Montant du loyer (FCFA)</label><input type="number" name="montant" value={data.montant || ''} onChange={handleChange} className={inputClass} placeholder="Ex: 150000" /></div>
+          <div><label className={labelClass}>Période (Mois/Année) <AITrigger fieldName="Mois concerné" onClick={onAITrigger} /></label><input type="text" name="periode" value={data.periode || ''} onChange={handleChange} className={inputClass} placeholder="Ex: Janvier 2024" /></div>
+          <div><label className={labelClass}>Montant du loyer (FCFA) <AITrigger fieldName="Montant du loyer" onClick={onAITrigger} /></label><input type="number" name="montant" value={data.montant || ''} onChange={handleChange} className={inputClass} placeholder="Ex: 150000" /></div>
           <div className="md:col-span-2"><label className={labelClass}>Montant en lettres</label><input type="text" name="montantLettres" value={data.montantLettres || ''} onChange={handleChange} className={inputClass} placeholder="Ex: Cent Cinquante Mille" /></div>
           <div><label className={labelClass}>Date de délivrance</label><input type="date" name="dateEmission" value={data.dateEmission || ''} onChange={handleChange} className={inputClass} /></div>
         </div>

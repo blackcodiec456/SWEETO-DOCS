@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import AITrigger from './AITrigger';
 
-const ResiliationForm = ({ data, onChange, isDark }) => {
+const ResiliationForm = ({ data, onChange, isDark, onAITrigger }) => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     onChange({ ...data, [name]: value });
@@ -40,8 +41,8 @@ const ResiliationForm = ({ data, onChange, isDark }) => {
       <div className={sectionClass}>
         <h3 className={sectionTitleClass}>📄 Contenu de la Résiliation</h3>
         <div className="space-y-4">
-          <div><label className={labelClass}>Objet</label><input type="text" name="subject" value={data.subject || ''} onChange={handleChange} className={inputClass} placeholder="Ex: Résiliation de mon abonnement" /></div>
-          <div><label className={labelClass}>Corps de la lettre</label><textarea name="content" value={data.content || ''} onChange={handleChange} className={`${inputClass} min-h-[150px] resize-y`} placeholder="Ex: Par la présente, je vous informe de ma décision de résilier mon contrat d'abonnement..." /></div>
+          <div><label className={labelClass}>Objet <AITrigger fieldName="Objet" onClick={onAITrigger} /></label><input type="text" name="subject" value={data.subject || ''} onChange={handleChange} className={inputClass} placeholder="Ex: Résiliation de mon abonnement" /></div>
+          <div><label className={labelClass}>Corps de la lettre <AITrigger fieldName="Contenu du document" onClick={onAITrigger} /></label><textarea name="content" value={data.content || ''} onChange={handleChange} className={`${inputClass} min-h-[150px] resize-y`} placeholder="Ex: Par la présente, je vous informe de ma décision de résilier mon contrat d'abonnement..." /></div>
           <div><label className={labelClass}>Signature (Nom)</label><input type="text" name="signature" value={data.signature || ''} onChange={handleChange} className={inputClass} placeholder="Ex: Koffi Marc" /></div>
         </div>
       </div>

@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import AITrigger from './AITrigger';
 
-const PaieForm = ({ data, onChange, isDark }) => {
+const PaieForm = ({ data, onChange, isDark, onAITrigger }) => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     onChange({ ...data, [name]: value });
@@ -39,8 +40,8 @@ const PaieForm = ({ data, onChange, isDark }) => {
       <div className={sectionClass}>
         <h3 className={sectionTitleClass}>👤 L'Employé</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div><label className={labelClass}>Nom et Prénoms</label><input type="text" name="employeeName" value={data.employeeName || ''} onChange={handleChange} className={inputClass} placeholder="Ex: Jean Kouassi" /></div>
-          <div><label className={labelClass}>Fonction / Poste occupé</label><input type="text" name="employeeJob" value={data.employeeJob || ''} onChange={handleChange} className={inputClass} placeholder="Ex: Comptable" /></div>
+          <div><label className={labelClass}>Nom et Prénoms <AITrigger fieldName="Nom du salarié" onClick={onAITrigger} /></label><input type="text" name="employeeName" value={data.employeeName || ''} onChange={handleChange} className={inputClass} placeholder="Ex: Jean Kouassi" /></div>
+          <div><label className={labelClass}>Fonction / Poste occupé <AITrigger fieldName="Poste" onClick={onAITrigger} /></label><input type="text" name="employeeJob" value={data.employeeJob || ''} onChange={handleChange} className={inputClass} placeholder="Ex: Comptable" /></div>
           <div><label className={labelClass}>N° Matricule (Optionnel)</label><input type="text" name="employeeId" value={data.employeeId || ''} onChange={handleChange} className={inputClass} placeholder="Ex: MAT-001" /></div>
           <div><label className={labelClass}>Date d'embauche (Optionnel)</label><input type="date" name="hireDate" value={data.hireDate || ''} onChange={handleChange} className={inputClass} /></div>
         </div>
@@ -50,7 +51,7 @@ const PaieForm = ({ data, onChange, isDark }) => {
         <h3 className={sectionTitleClass}>💰 Rémunération</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div><label className={labelClass}>Période (Mois/Année)</label><input type="text" name="periode" value={data.periode || ''} onChange={handleChange} className={inputClass} placeholder="Ex: Janvier 2024" /></div>
-          <div><label className={labelClass}>Salaire de Base (FCFA)</label><input type="number" name="salaireBase" value={data.salaireBase || ''} onChange={handleChange} className={inputClass} placeholder="Ex: 250000" /></div>
+          <div><label className={labelClass}>Salaire de Base (FCFA) <AITrigger fieldName="Salaire de base" onClick={onAITrigger} /></label><input type="number" name="salaireBase" value={data.salaireBase || ''} onChange={handleChange} className={inputClass} placeholder="Ex: 250000" /></div>
           
           <div><label className={labelClass}>Prime de Transport (FCFA)</label><input type="number" name="primeTransport" value={data.primeTransport || ''} onChange={handleChange} className={inputClass} placeholder="Ex: 30000" /></div>
           <div><label className={labelClass}>Prime de Logement (FCFA)</label><input type="number" name="primeLogement" value={data.primeLogement || ''} onChange={handleChange} className={inputClass} placeholder="Ex: 0" /></div>

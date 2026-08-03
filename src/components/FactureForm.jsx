@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import AITrigger from './AITrigger';
 
-const FactureForm = ({ data, onChange, isDark }) => {
+const FactureForm = ({ data, onChange, isDark, onAITrigger }) => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     onChange({ ...data, [name]: value });
@@ -59,7 +60,7 @@ const FactureForm = ({ data, onChange, isDark }) => {
       <div className={sectionClass}>
         <h3 className={sectionTitleClass}>👤 Le Client (Destinataire)</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div><label className={labelClass}>Nom du Client / Entreprise</label><input type="text" name="recipientName" value={data.recipientName || ''} onChange={handleChange} className={inputClass} placeholder="Ex: Client ABC" /></div>
+          <div><label className={labelClass}>Nom du Client / Entreprise <AITrigger fieldName="Nom du client" onClick={onAITrigger} /></label><input type="text" name="recipientName" value={data.recipientName || ''} onChange={handleChange} className={inputClass} placeholder="Ex: Client ABC" /></div>
           <div><label className={labelClass}>Adresse du Client</label><input type="text" name="recipientAddress" value={data.recipientAddress || ''} onChange={handleChange} className={inputClass} placeholder="Ex: Yopougon, Zone Industrielle" /></div>
         </div>
       </div>
@@ -91,7 +92,7 @@ const FactureForm = ({ data, onChange, isDark }) => {
           {items.map((item, idx) => (
             <div key={idx} className={`p-3 rounded-lg border flex flex-col md:flex-row gap-3 items-end ${isDark ? 'border-[#2a3142] bg-[#151923]' : 'border-gray-200 bg-gray-50'}`}>
               <div className="flex-1 w-full">
-                <label className={labelClass}>Désignation</label>
+                <label className={labelClass}>Désignation <AITrigger fieldName="Services facturés" onClick={onAITrigger} /></label>
                 <input type="text" value={item.description} onChange={(e) => handleItemChange(idx, 'description', e.target.value)} className={inputClass} placeholder="Ex: Création de site web" />
               </div>
               <div className="w-full md:w-24">

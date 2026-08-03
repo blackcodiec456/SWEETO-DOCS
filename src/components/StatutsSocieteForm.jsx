@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import AITrigger from './AITrigger';
 
-const StatutsSocieteForm = ({ data, onChange, isDark }) => {
+const StatutsSocieteForm = ({ data, onChange, isDark, onAITrigger }) => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     onChange({ ...data, [name]: value });
@@ -26,14 +27,14 @@ const StatutsSocieteForm = ({ data, onChange, isDark }) => {
              </select>
           </div>
           <div><label className={labelClass}>Dénomination Sociale (Nom)</label><input type="text" name="companyName" value={data.companyName || ''} onChange={handleChange} className={inputClass} /></div>
-          <div className="md:col-span-2"><label className={labelClass}>Objet Social (Ex: Prestation de services, Vente de matériel...)</label><textarea name="objet" value={data.objet || ''} onChange={handleChange} className={`${inputClass} min-h-[80px]`} /></div>
+          <div className="md:col-span-2"><label className={labelClass}>Objet Social (Ex: Prestation de services, Vente de matériel...) <AITrigger fieldName="Contenu du document" onClick={onAITrigger} /></label><textarea name="objet" value={data.objet || ''} onChange={handleChange} className={`${inputClass} min-h-[80px]`} /></div>
           <div className="md:col-span-2"><label className={labelClass}>Siège Social (Adresse)</label><input type="text" name="address" value={data.address || ''} onChange={handleChange} className={inputClass} /></div>
         </div>
       </div>
       <div className={sectionClass}>
         <h3 className={`text-md font-bold mb-3 ${isDark ? 'text-white' : 'text-gray-900'}`}>Capital Social et Dirigeant</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div><label className={labelClass}>Capital Social (FCFA)</label><input type="number" name="capital" value={data.capital || 1000000} onChange={handleChange} className={inputClass} /></div>
+          <div><label className={labelClass}>Capital Social (FCFA) <AITrigger fieldName="Clause spécifique" onClick={onAITrigger} /></label><input type="number" name="capital" value={data.capital || 1000000} onChange={handleChange} className={inputClass} /></div>
           <div><label className={labelClass}>Nombre de parts</label><input type="number" name="parts" value={data.parts || 100} onChange={handleChange} className={inputClass} /></div>
           <div><label className={labelClass}>Nom du Gérant / Président</label><input type="text" name="gerant" value={data.gerant || ''} onChange={handleChange} className={inputClass} /></div>
           <div><label className={labelClass}>Ville de signature</label><input type="text" name="city" value={data.city || ''} onChange={handleChange} className={inputClass} /></div>

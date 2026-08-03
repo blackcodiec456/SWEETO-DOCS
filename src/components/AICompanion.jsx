@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../lib/supabase';
 
-const AICompanion = ({ isDark, docType, formData, onApplyData, onClose }) => {
+const AICompanion = ({ isDark, docType, formData, onApplyData, onClose, prefillMention, clearPrefill }) => {
   const [messages, setMessages] = useState([
     { role: 'ai', content: `Bonjour ! Je suis votre assistant IA pour ce document. Comment puis-je vous aider ? (Tapez @ pour mentionner un champ)` }
   ]);
@@ -82,6 +82,27 @@ const AICompanion = ({ isDark, docType, formData, onApplyData, onClose }) => {
   };
 
   const schema = getFormSchema();
+
+  // Handle prefill mention from clicking an AITrigger button
+  useEffect(() => {
+    if (prefillMention) {
+      // Set the input to the mentioned field
+      setInput(`@${prefillMention} `);
+      
+      // Auto-focus input
+      setTimeout(() => {
+        if (inputRef.current) {
+          inputRef.current.focus();
+          const len = `@${prefillMention} `.length;
+          inputRef.current.selectionStart = len;
+          inputRef.current.selectionEnd = len;
+        }
+      }, 50);
+      
+      // Clear the prefill trigger so it can be triggered again later
+      if (clearPrefill) clearPrefill();
+    }
+  }, [prefillMention, clearPrefill]);
 
   // Auto-scroll to bottom of messages
   useEffect(() => {
