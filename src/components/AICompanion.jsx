@@ -161,12 +161,23 @@ const AICompanion = ({ isDark, docType, formData, onApplyData, onClose, prefillM
     setLoading(true);
 
     try {
+      // Strip large base64 images from formData to avoid hitting token limits
+      const cleanData = { ...formData };
+      ['photo', 'signatureImage', 'signature'].forEach(key => {
+        if (cleanData[key] && typeof cleanData[key] === 'string' && cleanData[key].startsWith('data:image')) {
+          cleanData[key] = '[Image Data Omitted]';
+        }
+      });
+
       const { data, error } = await supabase.functions.invoke('chat-assistant', {
         body: { 
-          messages: newMessages.slice(1), // Exclude the initial greeting
+          messages: newMessages.slice(1).map(m => ({
+            ...m,
+            role: m.role === 'ai' ? 'assistant' : m.role
+          })), // Exclude the initial greeting and map 'ai' to 'assistant'
           docType, 
           schema, 
-          currentData: formData 
+          currentData: cleanData 
         }
       });
 
