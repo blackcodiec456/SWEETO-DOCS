@@ -5,7 +5,7 @@ import AttestationForm from './components/AttestationForm';
 import ResiliationForm from './components/ResiliationForm';
 import FactureForm from './components/FactureForm';
 import AdvancedInvoiceBuilder from './components/AdvancedInvoiceBuilder';
-import AIGeneratorModal from './components/AIGeneratorModal';
+import AICompanion from './components/AICompanion';
 import ImportModal from './components/ImportModal';
 import ContratBailForm from './components/ContratBailForm';
 import ContratTravailForm from './components/ContratTravailForm';
@@ -1148,6 +1148,22 @@ export default function App() {
       default: break;
     }
   };
+
+  const getCurrentData = () => {
+    switch (page) {
+      case 'cv': return cvData;
+      case 'lettre': return lettreData;
+      case 'facture': return factureData;
+      case 'attestation': return attestationData;
+      case 'resiliation': return resiliationData;
+      case 'quittance': return quittanceData;
+      case 'paie': return paieData;
+      case 'bail': return bailData;
+      case 'travail': return travailData;
+      case 'statuts': return statutsData;
+      default: return {};
+    }
+  };
   const [showLettrePreview, setShowLettrePreview] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const [authPage, setAuthPage] = useState(null);
@@ -2121,7 +2137,6 @@ export default function App() {
           </AnimatePresence>
         </div>
 
-        <AIGeneratorModal isOpen={showAIGenerator} onClose={() => setShowAIGenerator(false)} onGenerate={handleAIGenerate} isDark={isDark} docType={page} />
         <ImportModal isOpen={showImportModal} onClose={() => setShowImportModal(false)} onImport={handleAIGenerate} isDark={isDark} docType={page} />
         <CvPreviewModal isOpen={showCvPreview} onClose={() => setShowCvPreview(false)} cvData={cvData} template={selectedTemplate} isDark={isDark} />
         <DownloadModal isOpen={showDownloadModal} onClose={() => { setShowDownloadModal(false); if (currentUser) { const subData = JSON.parse(localStorage.getItem(`sub_${currentUser.email}`) || '{}'); const docCredit = parseInt(localStorage.getItem(`docCredit_${currentUser.email}`) || '0'); setHasAccess((subData.expiresAt && new Date(subData.expiresAt) > new Date()) || docCredit > 0); } }} type="cv" cvData={cvData} lettreData={lettreData} template={selectedTemplate} isDark={isDark} hasAccess={hasAccess} onPaymentSuccess={handlePaymentSuccess} currentUser={currentUser} onConsumeCredit={consumeCredit} />
@@ -3004,8 +3019,21 @@ export default function App() {
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden relative">
         <TopHeader />
-        <main className="flex-1 overflow-y-auto">
-          {renderPageContent()}
+        <main className="flex-1 flex overflow-hidden">
+          <div className="flex-1 overflow-y-auto relative">
+            {renderPageContent()}
+          </div>
+          {showAIGenerator && (
+            <div className={`w-[350px] flex-shrink-0 shadow-[-10px_0_30px_rgba(0,0,0,0.1)] z-40 relative`}>
+              <AICompanion 
+                isDark={isDark} 
+                docType={page} 
+                formData={getCurrentData()} 
+                onApplyData={handleAIGenerate} 
+                onClose={() => setShowAIGenerator(false)} 
+              />
+            </div>
+          )}
         </main>
       </div>
       <DownloadModal 
