@@ -4,6 +4,9 @@ import OnboardingTour from './components/OnboardingTour';
 import AttestationForm from './components/AttestationForm';
 import ResiliationForm from './components/ResiliationForm';
 import FactureForm from './components/FactureForm';
+import AdvancedInvoiceBuilder from './components/AdvancedInvoiceBuilder';
+import AIGeneratorModal from './components/AIGeneratorModal';
+import ImportModal from './components/ImportModal';
 import ContratBailForm from './components/ContratBailForm';
 import ContratTravailForm from './components/ContratTravailForm';
 import StatutsSocieteForm from './components/StatutsSocieteForm';
@@ -396,7 +399,7 @@ const AuthPage = ({ mode, onModeChange, onAuth, isDark, onBack, onToggleTheme })
         if (error) throw error;
         
         // Fetch profile
-        const { data: profile } = await supabase.from('profiles').select('*').eq('id', data.user.id).single();
+        const { data: profile } = await supabase.from('profiles').select('*').eq('id', data.user.id).maybeSingle();
         
         setSuccessMessage('Connexion réussie !');
         setTimeout(() => {
@@ -1110,6 +1113,24 @@ export default function App() {
   const [lettreTab, setLettreTab] = useState('coordonnees');
   const [isDark, setIsDark] = useState(false);
   const [showCvPreview, setShowCvPreview] = useState(false);
+  const [showAIGenerator, setShowAIGenerator] = useState(false);
+  const [showImportModal, setShowImportModal] = useState(false);
+
+  const handleAIGenerate = (aiData) => {
+    switch (page) {
+      case 'cv': setCvData(prev => ({ ...prev, ...aiData })); break;
+      case 'lettre': setLettreData(prev => ({ ...prev, ...aiData })); break;
+      case 'facture': setFactureData(prev => ({ ...prev, ...aiData })); break;
+      case 'attestation': setAttestationData(prev => ({ ...prev, ...aiData })); break;
+      case 'resiliation': setResiliationData(prev => ({ ...prev, ...aiData })); break;
+      case 'quittance': setQuittanceData(prev => ({ ...prev, ...aiData })); break;
+      case 'paie': setPaieData(prev => ({ ...prev, ...aiData })); break;
+      case 'bail': setBailData(prev => ({ ...prev, ...aiData })); break;
+      case 'travail': setTravailData(prev => ({ ...prev, ...aiData })); break;
+      case 'statuts': setStatutsData(prev => ({ ...prev, ...aiData })); break;
+      default: break;
+    }
+  };
   const [showLettrePreview, setShowLettrePreview] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const [authPage, setAuthPage] = useState(null);
@@ -1448,6 +1469,12 @@ export default function App() {
                           </div>
                         </div>
                       </div>
+                      <div className={`p-2 border-b ${isDark ? 'border-[#2a3142]' : 'border-gray-100'}`}>
+                        <button onClick={() => { setShowUserMenu(false); setPage('profile'); setSelectedTemplate(null); }} className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition ${isDark ? 'text-gray-300 hover:bg-[#2a3142]' : 'text-gray-700 hover:bg-gray-100'}`}>
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                          Mon Profil
+                        </button>
+                      </div>
                       <div className="p-2">
                         <button onClick={handleLogout} className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-red-500 hover:bg-red-50 transition">
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
@@ -1532,7 +1559,6 @@ export default function App() {
              <NavItem id="tour-library-btn" activePage="library" icon={
                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" /></svg>
              } label="Ma Bibliothèque" onClick={() => { requireAuth(() => { if (!hasAccess) { setShowDownloadModal(true); } else { setPage('library'); setSelectedTemplate(null); setIsSidebarOpen(false); } }); }} />
-             <NavItem activePage="profile" icon="👤" label="Mon Profil" onClick={() => { requireAuth(() => { setPage('profile'); setSelectedTemplate(null); setIsSidebarOpen(false); }); }} />
 
              
              <NavHeader label="Création" />
@@ -1543,6 +1569,7 @@ export default function App() {
              <NavItem activePage="attestation" icon="📜" label="Attestations" onClick={() => { setPage('attestation'); setSelectedTemplate(null); setIsSidebarOpen(false); }} />
              <NavItem activePage="resiliation" icon="✂️" label="Résiliations" onClick={() => { setPage('resiliation'); setSelectedTemplate(null); setIsSidebarOpen(false); }} />
              <NavItem activePage="facture" icon="🧾" label="Factures & Devis" onClick={() => { setPage('facture'); setSelectedTemplate(null); setIsSidebarOpen(false); }} />
+             <NavItem activePage="adv_facture" icon="✨" label="Facture Avancée (Pro)" onClick={() => { setPage('adv_facture'); setSelectedTemplate(null); setIsSidebarOpen(false); }} />
              <NavItem activePage="quittance" icon="🏠" label="Quittance de Loyer" onClick={() => { setPage('quittance'); setSelectedTemplate(null); setIsSidebarOpen(false); }} />
              <NavItem activePage="paie" icon="💵" label="Fiche de Paie" onClick={() => { setPage('paie'); setSelectedTemplate(null); setIsSidebarOpen(false); }} />
 
@@ -1642,7 +1669,11 @@ export default function App() {
             <div className={`w-full lg:w-[450px] flex flex-col border-r ${isDark ? 'bg-[#151923] border-[#2a3142]' : 'bg-white border-gray-200'}`}>
                <div className={`p-4 border-b flex justify-between items-center ${isDark ? 'border-[#2a3142]' : 'border-gray-200'}`}>
                  <h2 className="font-bold text-lg flex items-center gap-2"><span className="text-xl">{icon}</span> Éditeur Juridique</h2>
-                 <button onClick={() => setSelectedTemplate(null)} className={`text-sm px-3 py-1.5 rounded-lg border transition ${isDark ? 'border-gray-700 text-gray-300 hover:bg-[#2a3142]' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>Retour</button>
+                 <div className="flex gap-2">
+                   <button onClick={() => setShowAIGenerator(true)} className="text-sm px-3 py-1.5 rounded-lg border border-transparent font-bold transition text-white bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 shadow-md flex items-center gap-1">✨ IA <span className="bg-amber-400 text-white text-[9px] px-1.5 py-0.5 rounded uppercase tracking-wider ml-1 shadow-sm">PRO</span></button>
+                 <button onClick={() => setShowImportModal(true)} className={`text-sm px-3 py-1.5 rounded-lg border font-bold transition flex items-center gap-1 ${isDark ? 'border-gray-700 text-gray-300 hover:bg-[#2a3142]' : 'border-gray-200 text-gray-700 bg-white hover:bg-gray-50 shadow-sm'}`}>📤 Importer <span className="bg-amber-400 text-white text-[9px] px-1.5 py-0.5 rounded uppercase tracking-wider ml-1 shadow-sm">PRO</span></button>
+                   <button onClick={() => setSelectedTemplate(null)} className={`text-sm px-3 py-1.5 rounded-lg border transition ${isDark ? 'border-gray-700 text-gray-300 hover:bg-[#2a3142]' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>Retour</button>
+                 </div>
                </div>
                <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
                   <FormComponent data={data} onChange={setData} isDark={isDark} />
@@ -1800,8 +1831,65 @@ export default function App() {
               <h3 className={`font-black text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r ${isDark ? 'from-white to-gray-400' : 'from-gray-900 to-gray-600'}`}>SWEETO<span className="font-light">DOCS</span></h3>
             </div>
             <p className={`text-sm ${isDark ? 'text-gray-500' : 'text-gray-500'}`}>© 2026 SWEETO-DOCS. Tous droits réservés. Fait avec 💙 en Côte d'Ivoire</p>
+            <div className={`mt-4 flex items-center justify-center gap-6 text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+              <button onClick={() => { setPage('about'); window.scrollTo(0, 0); }} className="hover:text-blue-500 transition">À propos de nous</button>
+              <button onClick={() => { setPage('terms'); window.scrollTo(0, 0); }} className="hover:text-blue-500 transition">Conditions d'utilisation</button>
+            </div>
           </div>
         </footer>
+      </div>
+    );
+  }
+
+  if (page === 'about') {
+    return (
+      <div className={`min-h-screen pb-12 transition-colors duration-300 ${isDark ? 'bg-[#0f1419] text-white' : 'bg-[#fcfcfc] text-gray-900'}`}>
+        <div className="max-w-4xl mx-auto px-6 py-16">
+          <h1 className="text-4xl font-black mb-8">À propos de SWEETO-DOCS</h1>
+          <div className={`prose prose-lg max-w-none ${isDark ? 'prose-invert text-gray-300' : 'text-gray-600'}`}>
+            <p>
+              Bienvenue sur <strong>SWEETO-DOCS</strong>, la plateforme innovante conçue spécifiquement pour la Côte d'Ivoire et l'espace OHADA, qui révolutionne la création de documents professionnels et juridiques.
+            </p>
+            <p>
+              Notre mission est simple : démocratiser l'accès à des documents fiables, esthétiques et conformes, sans avoir besoin de connaissances techniques ou juridiques complexes. Que vous soyez un chercheur d'emploi préparant un CV percutant, un entrepreneur rédigeant des statuts de société, ou un propriétaire établissant un bail, SWEETO-DOCS vous accompagne pas à pas.
+            </p>
+            <h2 className={`text-2xl font-bold mt-8 mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>L'intelligence Artificielle à votre service</h2>
+            <p>
+              Nous intégrons les dernières avancées en Intelligence Artificielle pour vous faire gagner un temps précieux. Notre assistant IA est capable de rédiger, de corriger et même de lire vos anciens documents pour pré-remplir instantanément vos formulaires.
+            </p>
+            <h2 className={`text-2xl font-bold mt-8 mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>Sécurité et Confidentialité</h2>
+            <p>
+              Vos données vous appartiennent. Nous utilisons des protocoles de sécurité de pointe pour garantir que vos informations personnelles et professionnelles restent strictement confidentielles.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (page === 'terms') {
+    return (
+      <div className={`min-h-screen pb-12 transition-colors duration-300 ${isDark ? 'bg-[#0f1419] text-white' : 'bg-[#fcfcfc] text-gray-900'}`}>
+        <div className="max-w-4xl mx-auto px-6 py-16">
+          <h1 className="text-4xl font-black mb-8">Conditions d'Utilisation</h1>
+          <div className={`prose prose-lg max-w-none ${isDark ? 'prose-invert text-gray-300' : 'text-gray-600'}`}>
+            <p><em>Dernière mise à jour : {new Date().toLocaleDateString('fr-FR')}</em></p>
+            <h2 className={`text-xl font-bold mt-8 mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>1. Acceptation des conditions</h2>
+            <p>En accédant et en utilisant SWEETO-DOCS, vous acceptez de vous conformer aux présentes conditions d'utilisation. Si vous n'acceptez pas ces termes, veuillez ne pas utiliser notre service.</p>
+            
+            <h2 className={`text-xl font-bold mt-8 mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>2. Utilisation du service</h2>
+            <p>SWEETO-DOCS fournit des outils de génération de documents. Les documents juridiques générés sont fournis à titre informatif et ne remplacent en aucun cas les conseils d'un professionnel du droit certifié.</p>
+            
+            <h2 className={`text-xl font-bold mt-8 mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>3. Propriété Intellectuelle</h2>
+            <p>Tous les modèles, designs et codes présents sur la plateforme sont la propriété exclusive de SWEETO-DOCS. Vous êtes autorisé à utiliser les documents générés pour votre usage personnel ou commercial, mais vous ne pouvez pas revendre les modèles vierges.</p>
+
+            <h2 className={`text-xl font-bold mt-8 mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>4. Utilisation de l'IA</h2>
+            <p>Les fonctionnalités d'Intelligence Artificielle sont basées sur des modèles génératifs. L'utilisateur est seul responsable de la vérification des informations générées avant leur utilisation finale.</p>
+            
+            <h2 className={`text-xl font-bold mt-8 mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>5. Limitation de responsabilité</h2>
+            <p>SWEETO-DOCS ne saurait être tenu responsable des dommages directs ou indirects résultant de l'utilisation ou de l'impossibilité d'utiliser les documents générés via notre plateforme.</p>
+          </div>
+        </div>
       </div>
     );
   }
@@ -1916,8 +2004,12 @@ export default function App() {
                   <div className="md:col-span-2"><label className={labelClass}>Profil / Résumé professionnel</label><textarea rows="4" placeholder="Décrivez votre profil en 3-4 phrases..." value={cvData.profile} onChange={(e) => setCvData({ ...cvData, profile: e.target.value })} className={inputClass} /></div>
                 </div>
 
-                <div className="mt-8 flex justify-between">
-                  <button onClick={() => setShowCvPreview(true)} className={`px-6 py-3 rounded-lg font-semibold transition ${isDark ? 'bg-[#2a3142] hover:bg-[#3a4152] text-white' : 'bg-blue-50 hover:bg-blue-100 text-blue-700'}`}>👁️ Aperçu</button>
+                <div className="mt-8 flex flex-wrap gap-3 justify-between">
+                  <div className="flex gap-3">
+                    <button onClick={() => setShowAIGenerator(true)} className="px-6 py-3 rounded-lg font-bold transition text-white bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 shadow-lg shadow-indigo-500/30 flex items-center gap-2">✨ Générer avec l'IA <span className="bg-amber-400 text-white text-[10px] px-2 py-0.5 rounded uppercase tracking-wider ml-1 shadow-sm">PRO</span></button>
+                    <button onClick={() => setShowImportModal(true)} className={`px-6 py-3 rounded-lg font-bold transition border flex items-center gap-2 ${isDark ? 'border-gray-700 text-gray-300 hover:bg-[#2a3142]' : 'border-gray-200 text-gray-700 bg-white hover:bg-gray-50 shadow-sm'}`}>📤 Importer document <span className="bg-amber-400 text-white text-[10px] px-2 py-0.5 rounded uppercase tracking-wider ml-1 shadow-sm">PRO</span></button>
+                    <button onClick={() => setShowCvPreview(true)} className={`px-6 py-3 rounded-lg font-semibold transition ${isDark ? 'bg-[#2a3142] hover:bg-[#3a4152] text-white' : 'bg-blue-50 hover:bg-blue-100 text-blue-700'}`}>👁️ Aperçu</button>
+                  </div>
                   <button onClick={() => setActiveTab('experiences')} className="px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-800 rounded-lg font-semibold hover:shadow-lg transition text-white">Suivant : Expériences →</button>
                 </div>
               </motion.div>
@@ -2012,6 +2104,8 @@ export default function App() {
           </AnimatePresence>
         </div>
 
+        <AIGeneratorModal isOpen={showAIGenerator} onClose={() => setShowAIGenerator(false)} onGenerate={handleAIGenerate} isDark={isDark} docType={page} />
+        <ImportModal isOpen={showImportModal} onClose={() => setShowImportModal(false)} onImport={handleAIGenerate} isDark={isDark} docType={page} />
         <CvPreviewModal isOpen={showCvPreview} onClose={() => setShowCvPreview(false)} cvData={cvData} template={selectedTemplate} isDark={isDark} />
         <DownloadModal isOpen={showDownloadModal} onClose={() => { setShowDownloadModal(false); if (currentUser) { const subData = JSON.parse(localStorage.getItem(`sub_${currentUser.email}`) || '{}'); const docCredit = parseInt(localStorage.getItem(`docCredit_${currentUser.email}`) || '0'); setHasAccess((subData.expiresAt && new Date(subData.expiresAt) > new Date()) || docCredit > 0); } }} type="cv" cvData={cvData} lettreData={lettreData} template={selectedTemplate} isDark={isDark} hasAccess={hasAccess} onPaymentSuccess={handlePaymentSuccess} currentUser={currentUser} onConsumeCredit={consumeCredit} />
       </div>
@@ -2023,6 +2117,14 @@ export default function App() {
   if (page === 'bail') return renderLegalPage('bail', 'Contrats de Bail', 'Créez votre contrat de location de manière sécurisée.', bailTemplates, bailData, setBailData, ContratBailForm, '🏠');
   if (page === 'travail') return renderLegalPage('travail', 'Contrats de Travail', 'Générez des CDD et CDI conformes.', travailTemplates, travailData, setTravailData, ContratTravailForm, '🤝');
   if (page === 'statuts') return renderLegalPage('statuts', 'Statuts de Société', 'Rédigez les statuts pour la création de votre entreprise.', statutsTemplates, statutsData, setStatutsData, StatutsSocieteForm, '🏛️');
+  if (page === 'adv_facture') {
+    if (!currentUser) { setAuthPage('login'); return null; }
+    return (
+      <div className="h-[calc(100vh-64px)] overflow-hidden">
+        <AdvancedInvoiceBuilder isDark={isDark} />
+      </div>
+    );
+  }
 
   // FACTURE PAGE - Template Selection
   if (page === 'facture' && !selectedTemplate) {
@@ -2081,7 +2183,11 @@ export default function App() {
           <div className={`w-full lg:w-[450px] flex flex-col border-r ${isDark ? 'bg-[#151923] border-[#2a3142]' : 'bg-white border-gray-200'}`}>
              <div className={`p-4 border-b flex justify-between items-center ${isDark ? 'border-[#2a3142]' : 'border-gray-200'}`}>
                <h2 className="font-bold text-lg flex items-center gap-2"><span className="text-xl">🧾</span> Éditeur de Facture</h2>
-               <button onClick={() => setSelectedTemplate(null)} className={`text-sm px-3 py-1.5 rounded-lg border transition ${isDark ? 'border-gray-700 text-gray-300 hover:bg-[#2a3142]' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>Retour</button>
+               <div className="flex gap-2">
+                 <button onClick={() => setShowAIGenerator(true)} className="text-sm px-3 py-1.5 rounded-lg border border-transparent font-bold transition text-white bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 shadow-md flex items-center gap-1">✨ IA <span className="bg-amber-400 text-white text-[9px] px-1.5 py-0.5 rounded uppercase tracking-wider ml-1 shadow-sm">PRO</span></button>
+                 <button onClick={() => setShowImportModal(true)} className={`text-sm px-3 py-1.5 rounded-lg border font-bold transition flex items-center gap-1 ${isDark ? 'border-gray-700 text-gray-300 hover:bg-[#2a3142]' : 'border-gray-200 text-gray-700 bg-white hover:bg-gray-50 shadow-sm'}`}>📤 Importer <span className="bg-amber-400 text-white text-[9px] px-1.5 py-0.5 rounded uppercase tracking-wider ml-1 shadow-sm">PRO</span></button>
+                 <button onClick={() => setSelectedTemplate(null)} className={`text-sm px-3 py-1.5 rounded-lg border transition ${isDark ? 'border-gray-700 text-gray-300 hover:bg-[#2a3142]' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>Retour</button>
+               </div>
              </div>
              
              <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
@@ -2221,6 +2327,9 @@ export default function App() {
           </div>
         </div>
       </div>
+    );
+  }
+
   // QUITTANCE PAGE - Template Selection
   if (page === 'quittance' && !selectedTemplate) {
     if (!currentUser) { setAuthPage('login'); return null; }
@@ -2307,7 +2416,11 @@ export default function App() {
           <div className={`w-full lg:w-[450px] flex flex-col border-r ${isDark ? 'bg-[#151923] border-[#2a3142]' : 'bg-white border-gray-200'}`}>
              <div className={`p-4 border-b flex justify-between items-center ${isDark ? 'border-[#2a3142]' : 'border-gray-200'}`}>
                <h2 className="font-bold text-lg flex items-center gap-2"><span className="text-xl">🏠</span> Éditeur de Quittance</h2>
-               <button onClick={() => setSelectedTemplate(null)} className={`text-sm px-3 py-1.5 rounded-lg border transition ${isDark ? 'border-gray-700 text-gray-300 hover:bg-[#2a3142]' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>Retour</button>
+               <div className="flex gap-2">
+                 <button onClick={() => setShowAIGenerator(true)} className="text-sm px-3 py-1.5 rounded-lg border border-transparent font-bold transition text-white bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 shadow-md flex items-center gap-1">✨ IA <span className="bg-amber-400 text-white text-[9px] px-1.5 py-0.5 rounded uppercase tracking-wider ml-1 shadow-sm">PRO</span></button>
+                 <button onClick={() => setShowImportModal(true)} className={`text-sm px-3 py-1.5 rounded-lg border font-bold transition flex items-center gap-1 ${isDark ? 'border-gray-700 text-gray-300 hover:bg-[#2a3142]' : 'border-gray-200 text-gray-700 bg-white hover:bg-gray-50 shadow-sm'}`}>📤 Importer <span className="bg-amber-400 text-white text-[9px] px-1.5 py-0.5 rounded uppercase tracking-wider ml-1 shadow-sm">PRO</span></button>
+                 <button onClick={() => setSelectedTemplate(null)} className={`text-sm px-3 py-1.5 rounded-lg border transition ${isDark ? 'border-gray-700 text-gray-300 hover:bg-[#2a3142]' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>Retour</button>
+               </div>
              </div>
              
              <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
@@ -2396,7 +2509,11 @@ export default function App() {
           <div className={`w-full lg:w-[450px] flex flex-col border-r ${isDark ? 'bg-[#151923] border-[#2a3142]' : 'bg-white border-gray-200'}`}>
              <div className={`p-4 border-b flex justify-between items-center ${isDark ? 'border-[#2a3142]' : 'border-gray-200'}`}>
                <h2 className="font-bold text-lg flex items-center gap-2"><span className="text-xl">💵</span> Éditeur Fiche de Paie</h2>
-               <button onClick={() => setSelectedTemplate(null)} className={`text-sm px-3 py-1.5 rounded-lg border transition ${isDark ? 'border-gray-700 text-gray-300 hover:bg-[#2a3142]' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>Retour</button>
+               <div className="flex gap-2">
+                 <button onClick={() => setShowAIGenerator(true)} className="text-sm px-3 py-1.5 rounded-lg border border-transparent font-bold transition text-white bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 shadow-md flex items-center gap-1">✨ IA <span className="bg-amber-400 text-white text-[9px] px-1.5 py-0.5 rounded uppercase tracking-wider ml-1 shadow-sm">PRO</span></button>
+                 <button onClick={() => setShowImportModal(true)} className={`text-sm px-3 py-1.5 rounded-lg border font-bold transition flex items-center gap-1 ${isDark ? 'border-gray-700 text-gray-300 hover:bg-[#2a3142]' : 'border-gray-200 text-gray-700 bg-white hover:bg-gray-50 shadow-sm'}`}>📤 Importer <span className="bg-amber-400 text-white text-[9px] px-1.5 py-0.5 rounded uppercase tracking-wider ml-1 shadow-sm">PRO</span></button>
+                 <button onClick={() => setSelectedTemplate(null)} className={`text-sm px-3 py-1.5 rounded-lg border transition ${isDark ? 'border-gray-700 text-gray-300 hover:bg-[#2a3142]' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>Retour</button>
+               </div>
              </div>
              
              <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
@@ -2517,7 +2634,11 @@ export default function App() {
           <div className={`w-full lg:w-[450px] flex flex-col border-r ${isDark ? 'bg-[#151923] border-[#2a3142]' : 'bg-white border-gray-200'}`}>
              <div className={`p-4 border-b flex justify-between items-center ${isDark ? 'border-[#2a3142]' : 'border-gray-200'}`}>
                <h2 className="font-bold text-lg flex items-center gap-2"><span className="text-xl">📜</span> Éditeur d'Attestation</h2>
-               <button onClick={() => setSelectedTemplate(null)} className={`text-sm px-3 py-1.5 rounded-lg border transition ${isDark ? 'border-gray-700 text-gray-300 hover:bg-[#2a3142]' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>Retour</button>
+               <div className="flex gap-2">
+                 <button onClick={() => setShowAIGenerator(true)} className="text-sm px-3 py-1.5 rounded-lg border border-transparent font-bold transition text-white bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 shadow-md flex items-center gap-1">✨ IA <span className="bg-amber-400 text-white text-[9px] px-1.5 py-0.5 rounded uppercase tracking-wider ml-1 shadow-sm">PRO</span></button>
+                 <button onClick={() => setShowImportModal(true)} className={`text-sm px-3 py-1.5 rounded-lg border font-bold transition flex items-center gap-1 ${isDark ? 'border-gray-700 text-gray-300 hover:bg-[#2a3142]' : 'border-gray-200 text-gray-700 bg-white hover:bg-gray-50 shadow-sm'}`}>📤 Importer <span className="bg-amber-400 text-white text-[9px] px-1.5 py-0.5 rounded uppercase tracking-wider ml-1 shadow-sm">PRO</span></button>
+                 <button onClick={() => setSelectedTemplate(null)} className={`text-sm px-3 py-1.5 rounded-lg border transition ${isDark ? 'border-gray-700 text-gray-300 hover:bg-[#2a3142]' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>Retour</button>
+               </div>
              </div>
              
              <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
@@ -2618,7 +2739,11 @@ export default function App() {
           <div className={`w-full lg:w-[450px] flex flex-col border-r ${isDark ? 'bg-[#151923] border-[#2a3142]' : 'bg-white border-gray-200'}`}>
              <div className={`p-4 border-b flex justify-between items-center ${isDark ? 'border-[#2a3142]' : 'border-gray-200'}`}>
                <h2 className="font-bold text-lg flex items-center gap-2"><span className="text-xl">✂️</span> Éditeur de Résiliation</h2>
-               <button onClick={() => setSelectedTemplate(null)} className={`text-sm px-3 py-1.5 rounded-lg border transition ${isDark ? 'border-gray-700 text-gray-300 hover:bg-[#2a3142]' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>Retour</button>
+               <div className="flex gap-2">
+                 <button onClick={() => setShowAIGenerator(true)} className="text-sm px-3 py-1.5 rounded-lg border border-transparent font-bold transition text-white bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 shadow-md flex items-center gap-1">✨ IA <span className="bg-amber-400 text-white text-[9px] px-1.5 py-0.5 rounded uppercase tracking-wider ml-1 shadow-sm">PRO</span></button>
+                 <button onClick={() => setShowImportModal(true)} className={`text-sm px-3 py-1.5 rounded-lg border font-bold transition flex items-center gap-1 ${isDark ? 'border-gray-700 text-gray-300 hover:bg-[#2a3142]' : 'border-gray-200 text-gray-700 bg-white hover:bg-gray-50 shadow-sm'}`}>📤 Importer <span className="bg-amber-400 text-white text-[9px] px-1.5 py-0.5 rounded uppercase tracking-wider ml-1 shadow-sm">PRO</span></button>
+                 <button onClick={() => setSelectedTemplate(null)} className={`text-sm px-3 py-1.5 rounded-lg border transition ${isDark ? 'border-gray-700 text-gray-300 hover:bg-[#2a3142]' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>Retour</button>
+               </div>
              </div>
              
              <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
@@ -2729,8 +2854,12 @@ export default function App() {
                     <div><label className={labelClass}>Email</label><input type="email" placeholder="ex: kouame.kone@gmail.com" value={lettreData.senderEmail} onChange={(e) => setLettreData({ ...lettreData, senderEmail: e.target.value })} className={inputClass} /></div>
                   </div>
                 </div>
-                <div className="mt-8 flex justify-between">
-                  <button onClick={() => setShowLettrePreview(true)} className={`px-6 py-3 rounded-lg font-semibold transition ${isDark ? 'bg-[#2a3142] hover:bg-[#3a4152] text-white' : 'bg-blue-50 hover:bg-blue-100 text-blue-700'}`}>👁️ Aperçu</button>
+                <div className="mt-8 flex flex-wrap gap-3 justify-between">
+                  <div className="flex gap-3">
+                    <button onClick={() => setShowAIGenerator(true)} className="px-6 py-3 rounded-lg font-bold transition text-white bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 shadow-lg shadow-indigo-500/30 flex items-center gap-2">✨ Générer avec l'IA <span className="bg-amber-400 text-white text-[10px] px-2 py-0.5 rounded uppercase tracking-wider ml-1 shadow-sm">PRO</span></button>
+                    <button onClick={() => setShowImportModal(true)} className={`px-6 py-3 rounded-lg font-bold transition border flex items-center gap-2 ${isDark ? 'border-gray-700 text-gray-300 hover:bg-[#2a3142]' : 'border-gray-200 text-gray-700 bg-white hover:bg-gray-50 shadow-sm'}`}>📤 Importer document <span className="bg-amber-400 text-white text-[10px] px-2 py-0.5 rounded uppercase tracking-wider ml-1 shadow-sm">PRO</span></button>
+                    <button onClick={() => setShowLettrePreview(true)} className={`px-6 py-3 rounded-lg font-semibold transition ${isDark ? 'bg-[#2a3142] hover:bg-[#3a4152] text-white' : 'bg-blue-50 hover:bg-blue-100 text-blue-700'}`}>👁️ Aperçu</button>
+                  </div>
                   <button onClick={() => setLettreTab('destinataire')} className="px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-800 rounded-lg font-semibold hover:shadow-lg transition text-white">Suivant : Destinataire →</button>
                 </div>
               </motion.div>
