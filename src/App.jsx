@@ -488,7 +488,9 @@ const AuthPage = ({ mode, onModeChange, onAuth, isDark, onBack, onToggleTheme })
               </div>
               <div className="relative">
                 <div className="flex items-center gap-3 mb-8">
-                  <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center font-bold text-lg">SD</div>
+                  <div className="w-12 h-12 rounded-xl flex items-center justify-center overflow-hidden shadow-sm bg-white">
+                    <img src="/logo.png" alt="Sweeto Docs Logo" className="w-full h-full object-cover" />
+                  </div>
                   <div>
                     <h1 className="text-2xl font-bold">SWEETO-DOCS</h1>
                     <p className="text-xs text-blue-100">Créateur de Documents</p>
@@ -523,7 +525,9 @@ const AuthPage = ({ mode, onModeChange, onAuth, isDark, onBack, onToggleTheme })
 
               <div className="md:hidden mb-6">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center text-white font-bold text-sm">SD</div>
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden shadow-sm bg-white">
+                    <img src="/logo.png" alt="Sweeto Docs Logo" className="w-full h-full object-cover" />
+                  </div>
                   <div>
                     <h1 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>SWEETO-DOCS</h1>
                   </div>
@@ -1449,7 +1453,9 @@ export default function App() {
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
           </button>
           <div className="flex items-center gap-2 cursor-pointer md:hidden" onClick={() => setPage('home')}>
-             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center text-white font-bold text-xs shadow-lg">SD</div>
+             <div className="w-8 h-8 rounded-lg flex items-center justify-center overflow-hidden shadow-lg bg-white">
+               <img src="/logo.png" alt="Sweeto Docs Logo" className="w-full h-full object-cover" />
+             </div>
           </div>
         </div>
 
@@ -1582,8 +1588,8 @@ export default function App() {
         <aside className={`fixed md:relative z-40 inset-y-0 left-0 ${isSidebarCollapsed ? 'w-20' : 'w-[260px]'} transform ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0 transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] flex flex-col ${isDark ? 'bg-[#151923] border-r border-[#2a3142] shadow-[4px_0_24px_rgba(0,0,0,0.2)]' : 'bg-[#fcfcfc] border-r border-gray-200 shadow-[4px_0_24px_rgba(0,0,0,0.02)]'}`}>
           <div className="p-4 border-b h-16 flex items-center justify-between overflow-hidden shrink-0" style={{ borderColor: isDark ? '#2a3142' : '#f0f0f0' }}>
               <div className="flex items-center gap-3 cursor-pointer group" onClick={() => { setPage('home'); setIsSidebarOpen(false); }}>
-                 <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-blue-800 flex items-center justify-center text-white font-black text-sm shadow-[0_4px_12px_rgba(59,130,246,0.3)] group-hover:shadow-[0_4px_16px_rgba(59,130,246,0.5)] transition-all flex-shrink-0">
-                   SD
+                 <div className="w-9 h-9 rounded-xl flex items-center justify-center overflow-hidden shadow-[0_4px_12px_rgba(59,130,246,0.3)] group-hover:shadow-[0_4px_16px_rgba(59,130,246,0.5)] transition-all flex-shrink-0 bg-white">
+                   <img src="/logo.png" alt="Sweeto Docs Logo" className="w-full h-full object-cover" />
                  </div>
                  {!isSidebarCollapsed && <h1 className={`text-xl font-black tracking-tight whitespace-nowrap bg-clip-text text-transparent bg-gradient-to-r ${isDark ? 'from-white to-gray-400' : 'from-gray-900 to-gray-600'}`}>SWEETO<span className="font-light">DOCS</span></h1>}
               </div>
@@ -1867,7 +1873,9 @@ export default function App() {
         <footer id="contact" className={`mt-24 py-12 border-t relative z-10 ${isDark ? 'border-[#2a3142] bg-[#0a0e14]' : 'border-gray-100 bg-[#f8f9fa]'}`}>
           <div className="max-w-7xl mx-auto px-6 text-center">
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-blue-800 flex items-center justify-center text-white font-black text-sm shadow-md">SD</div>
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden shadow-md bg-white">
+                <img src="/logo.png" alt="Sweeto Docs Logo" className="w-full h-full object-cover" />
+              </div>
               <h3 className={`font-black text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r ${isDark ? 'from-white to-gray-400' : 'from-gray-900 to-gray-600'}`}>SWEETO<span className="font-light">DOCS</span></h3>
             </div>
             <p className={`text-sm ${isDark ? 'text-gray-500' : 'text-gray-500'}`}>© 2026 SWEETO-DOCS. Tous droits réservés. Fait avec 💙 en Côte d'Ivoire</p>
