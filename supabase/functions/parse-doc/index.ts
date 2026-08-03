@@ -119,49 +119,7 @@ serve(async (req) => {
       If a specific piece of information is missing from the document, leave the field empty ("" or 0).
     `;
 
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key=${GEMINI_API_KEY}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        contents: [
-          {
-            role: "user",
-            parts: [
-              { text: systemInstruction },
-              {
-                inline_data: {
-                  mime_type: mimeType,
-                  data: fileData // Base64 string without data URI prefix
-                }
-              }
-            ]
-          }
-        ],
-        generationConfig: {
-          response_mime_type: "application/json",
-          temperature: 0.1, // Low temperature for extraction accuracy
-        }
-      })
-    });
-
-    const data = await response.json();
-    
-    if (!response.ok) {
-      throw new Error(data.error?.message || 'Failed to call Gemini API');
-    }
-
-    const generatedText = data.candidates[0].content.parts[0].text;
-    const docData = JSON.parse(generatedText);
-
-    return new Response(
-      JSON.stringify(docData),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 200 
-      }
-    )
+    throw new Error('Image parsing is temporarily disabled because the free tier API does not support images yet. Please fill the form manually.');
   } catch (error) {
     return new Response(
       JSON.stringify({ error: error.message }),

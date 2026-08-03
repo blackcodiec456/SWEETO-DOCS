@@ -114,32 +114,30 @@ serve(async (req) => {
       Do not wrap in markdown tags like \`\`\`json.
     `;
 
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key=${GEMINI_API_KEY}`, {
+    const response = await fetch(`https://api.groq.com/openai/v1/chat/completions`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Authorization': `Bearer ${GEMINI_API_KEY}`
       },
       body: JSON.stringify({
-        contents: [
-          {
-            role: "user",
-            parts: [{ text: `${systemInstruction}\n\nUser Prompt:\n${prompt}` }]
-          }
+        model: "llama-3.3-70b-versatile",
+        messages: [
+          { role: "system", content: systemInstruction },
+          { role: "user", content: `User Prompt:\n${prompt}` }
         ],
-        generationConfig: {
-          response_mime_type: "application/json",
-          temperature: 0.7,
-        }
+        response_format: { type: "json_object" },
+        temperature: 0.7,
       })
     });
 
     const data = await response.json();
     
     if (!response.ok) {
-      throw new Error(data.error?.message || 'Failed to call Gemini API');
+      throw new Error(data.error?.message || 'Failed to call Groq API');
     }
 
-    const generatedText = data.candidates[0].content.parts[0].text;
+    const generatedText = data.choices[0].message.content;
     const docData = JSON.parse(generatedText);
 
     return new Response(
