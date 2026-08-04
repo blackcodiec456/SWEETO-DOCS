@@ -1258,11 +1258,10 @@ export default function App() {
   useEffect(() => {
     const savedTheme = localStorage.getItem('sweetodocs-theme');
     if (savedTheme === 'dark') setIsDark(true);
-    
-    // Check active supabase session
-    supabase.auth.getSession().then(({ data: { session } }) => {
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session) {
-        supabase.from('profiles').select('*').eq('id', session.user.id).single().then(({ data: profile }) => {
+        supabase.from('profiles').select('*').eq('id', session.user.id).maybeSingle().then(({ data: profile }) => {
           setCurrentUser({
             id: session.user.id,
             email: session.user.email,
@@ -1273,11 +1272,7 @@ export default function App() {
             isPro: profile?.is_pro || false
           });
         });
-      }
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session) {
+      } else {
         setCurrentUser(null);
       }
     });
