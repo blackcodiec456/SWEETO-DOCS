@@ -1261,15 +1261,27 @@ export default function App() {
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session) {
-        supabase.from('profiles').select('*').eq('id', session.user.id).maybeSingle().then(({ data: profile }) => {
+        supabase.from('profiles').select('*').eq('id', session.user.id).maybeSingle().then(async ({ data: profile }) => {
+          let userProfile = profile;
+          
+          // If no profile exists (e.g. they just signed up and there is no SQL trigger), create one automatically
+          if (!userProfile) {
+            const defaultName = session.user.user_metadata?.name || session.user.email.split('@')[0];
+            const { data: newProfile } = await supabase.from('profiles').insert([
+              { id: session.user.id, name: defaultName, credits: 10, is_pro: false }
+            ]).select().maybeSingle();
+            
+            userProfile = newProfile || { name: defaultName, credits: 10, is_pro: false };
+          }
+          
           setCurrentUser({
             id: session.user.id,
             email: session.user.email,
-            name: profile?.name || session.user.email.split('@')[0],
-            address: profile?.address || '',
-            phone: profile?.phone || '',
-            credits: profile?.credits || 10,
-            isPro: profile?.is_pro || false
+            name: userProfile?.name || session.user.email.split('@')[0],
+            address: userProfile?.address || '',
+            phone: userProfile?.phone || '',
+            credits: userProfile?.credits || 10,
+            isPro: userProfile?.is_pro || false
           });
         });
       } else {
