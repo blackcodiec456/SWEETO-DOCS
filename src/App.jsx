@@ -1661,7 +1661,7 @@ export default function App() {
                      </div>
                      <div className={`text-xs font-medium px-3 py-1 rounded-full ${isDark ? 'bg-[#2a3142] text-gray-300' : 'bg-white text-gray-600 shadow-sm border border-gray-200'}`}>Le texte complet sera généré à l'export</div>
                   </div>
-                  <div className="flex-1 p-8 overflow-y-auto bg-gray-100/50 dark:bg-black/20 flex justify-center custom-scrollbar">
+                  <div className="flex-1 p-8 overflow-auto bg-gray-100/50 dark:bg-black/20 flex lg:justify-center justify-start custom-scrollbar">
                      <div className="w-[210mm] min-h-[297mm] bg-white shadow-xl flex flex-col p-12 relative transition-all" style={{ fontFamily: '"Times New Roman", serif', color: '#000' }}>
                         <h1 className="text-2xl font-bold text-center underline mb-8">APERÇU JURIDIQUE</h1>
                         <p className="text-gray-500 italic text-center mb-10">Les clauses légales complexes seront insérées automatiquement lors du téléchargement du document avec vos informations.</p>
@@ -2192,7 +2192,7 @@ export default function App() {
                    </div>
                    <div className={`text-xs font-medium px-3 py-1 rounded-full ${isDark ? 'bg-[#2a3142] text-gray-300' : 'bg-white text-gray-600 shadow-sm border border-gray-200'}`}>Aperçu en direct (Non cliquable)</div>
                 </div>
-                <div className="flex-1 p-8 overflow-y-auto bg-gray-100/50 dark:bg-black/20 flex justify-center custom-scrollbar">
+                <div className="flex-1 p-8 overflow-auto bg-gray-100/50 dark:bg-black/20 flex lg:justify-center justify-start custom-scrollbar">
                    <div className="w-[210mm] min-h-[297mm] bg-white shadow-xl flex flex-col p-10 relative transition-all text-gray-900" style={{ fontFamily: '"Inter", sans-serif' }}>
                       <div className="flex justify-between border-b-[3px] pb-6 mb-8" style={{ borderColor: selectedTemplate.primary }}>
                          <div>
@@ -2643,7 +2643,7 @@ export default function App() {
                    </div>
                    <div className={`text-xs font-medium px-3 py-1 rounded-full ${isDark ? 'bg-[#2a3142] text-gray-300' : 'bg-white text-gray-600 shadow-sm border border-gray-200'}`}>Aperçu en direct</div>
                 </div>
-               <div className="flex-1 p-8 overflow-y-auto bg-gray-100/50 dark:bg-black/20 flex justify-center custom-scrollbar">
+               <div className="flex-1 p-8 overflow-auto bg-gray-100/50 dark:bg-black/20 flex lg:justify-center justify-start custom-scrollbar">
                   <div className="w-[210mm] min-h-[297mm] bg-white shadow-xl flex flex-col p-12 relative transition-all text-gray-900" style={{ fontFamily: '"Inter", sans-serif' }}>
                      <div className="text-right mb-12">
                        <p>{new Date(attestationData.date || Date.now()).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
@@ -2748,7 +2748,7 @@ export default function App() {
                    </div>
                    <div className={`text-xs font-medium px-3 py-1 rounded-full ${isDark ? 'bg-[#2a3142] text-gray-300' : 'bg-white text-gray-600 shadow-sm border border-gray-200'}`}>Aperçu en direct</div>
                 </div>
-               <div className="flex-1 p-8 overflow-y-auto bg-gray-100/50 dark:bg-black/20 flex justify-center custom-scrollbar">
+               <div className="flex-1 p-8 overflow-auto bg-gray-100/50 dark:bg-black/20 flex lg:justify-center justify-start custom-scrollbar">
                   <div className="w-[210mm] min-h-[297mm] bg-white shadow-xl flex flex-col p-12 relative transition-all text-gray-900" style={{ fontFamily: '"Inter", sans-serif' }}>
                      <div className="text-right mb-12">
                        <p>{new Date(resiliationData.date || Date.now()).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
