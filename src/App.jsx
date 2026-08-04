@@ -563,91 +563,10 @@ const AuthPage = ({ mode, onModeChange, onAuth, isDark, onBack, onToggleTheme })
                 <span className="font-semibold">Continuer avec Google</span>
               </button>
 
-              <div className="relative mb-6">
-                <div className={`absolute inset-0 flex items-center ${isDark ? 'border-[#2a3142]' : 'border-gray-300'}`}>
-                  <div className="w-full border-t"></div>
-                </div>
-                <div className="relative flex justify-center text-sm">
-                  <span className={`px-3 ${isDark ? 'bg-[#1a1f2e] text-gray-400' : 'bg-white text-gray-500'}`}>ou avec email</span>
-                </div>
-              </div>
-
-              <form onSubmit={handleSubmit} className="space-y-4">
-                {!isLogin && (
-                  <div>
-                    <label className={`block text-sm font-semibold mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>Nom complet *</label>
-                    <input type="text" placeholder="ex: Kouamé KONÉ" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className={inputClass} />
-                    {errors.name && <p className="text-red-500 text-xs mt-1 flex items-center gap-1">⚠️ {errors.name}</p>}
-                  </div>
-                )}
-
-                <div>
-                  <label className={`block text-sm font-semibold mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>Adresse email *</label>
-                  <input type="email" placeholder="ex: kouame.kone@gmail.com" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className={inputClass} />
-                  {errors.email && <p className="text-red-500 text-xs mt-1 flex items-center gap-1">⚠️ {errors.email}</p>}
-                </div>
-
-                <div>
-                  <label className={`block text-sm font-semibold mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>Mot de passe *</label>
-                  <div className="relative">
-                    <input type={showPassword ? 'text' : 'password'} placeholder="Minimum 6 caractères" value={formData.password} onChange={(e) => setFormData({ ...formData, password: e.target.value })} className={`${inputClass} pr-12`} />
-                    <button type="button" onClick={() => setShowPassword(!showPassword)} className={`absolute right-3 top-1/2 -translate-y-1/2 ${isDark ? 'text-gray-400 hover:text-white' : 'text-gray-500 hover:text-gray-700'}`}>
-                      {showPassword ? '🙈' : '👁️'}
-                    </button>
-                  </div>
-                  {errors.password && <p className="text-red-500 text-xs mt-1 flex items-center gap-1">️ {errors.password}</p>}
-                </div>
-
-                {!isLogin && (
-                  <div>
-                    <label className={`block text-sm font-semibold mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>Confirmer le mot de passe *</label>
-                    <div className="relative">
-                      <input type={showConfirmPassword ? 'text' : 'password'} placeholder="Retapez votre mot de passe" value={formData.confirmPassword} onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })} className={`${inputClass} pr-12`} />
-                      <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className={`absolute right-3 top-1/2 -translate-y-1/2 ${isDark ? 'text-gray-400 hover:text-white' : 'text-gray-500 hover:text-gray-700'}`}>
-                        {showConfirmPassword ? '🙈' : '👁️'}
-                      </button>
-                    </div>
-                    {errors.confirmPassword && <p className="text-red-500 text-xs mt-1 flex items-center gap-1">⚠️ {errors.confirmPassword}</p>}
-                  </div>
-                )}
-
-                {isLogin && (
-                  <div className="flex items-center justify-between">
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
-                      <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Se souvenir de moi</span>
-                    </label>
-                    <button type="button" className="text-sm text-blue-600 hover:text-blue-700 font-medium">Mot de passe oublié ?</button>
-                  </div>
-                )}
-
-                {!isLogin && (
-                  <label className="flex items-start gap-2 cursor-pointer">
-                    <input type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 mt-1" />
-                    <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
-                      J'accepte les <span className="text-blue-600 font-medium hover:underline">conditions d'utilisation</span> et la <span className="text-blue-600 font-medium hover:underline">politique de confidentialité</span>
-                    </span>
-                  </label>
-                )}
-                {errors.terms && <p className="text-red-500 text-xs flex items-center gap-1">️ {errors.terms}</p>}
-
-                <button type="submit" disabled={isLoading} className="w-full py-3 bg-gradient-to-r from-blue-600 to-blue-800 text-white rounded-lg font-semibold shadow-lg hover:shadow-xl transition disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2">
-                  {isLoading ? (
-                    <>
-                      <svg className="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
-                      Chargement...
-                    </>
-                  ) : (
-                    isLogin ? 'Se connecter →' : 'Créer mon compte →'
-                  )}
-                </button>
-              </form>
-
-              <div className={`mt-6 text-center text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-                {isLogin ? "Pas encore de compte ? " : "Déjà un compte ? "}
-                <button type="button" onClick={() => { onModeChange(isLogin ? 'register' : 'login'); setErrors({}); setSuccessMessage(''); }} className="text-blue-600 hover:text-blue-700 font-semibold hover:underline">
-                  {isLogin ? 'S\'inscrire gratuitement' : 'Se connecter'}
-                </button>
+              <div className="mt-8 text-center">
+                <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                  En continuant, vous acceptez nos <span className="text-blue-600 hover:underline cursor-pointer">conditions d'utilisation</span> et notre <span className="text-blue-600 hover:underline cursor-pointer">politique de confidentialité</span>.
+                </p>
               </div>
             </div>
           </div>
