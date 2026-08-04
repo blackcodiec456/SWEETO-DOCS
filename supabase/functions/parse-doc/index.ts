@@ -119,7 +119,54 @@ serve(async (req) => {
       If a specific piece of information is missing from the document, leave the field empty ("" or 0).
     `;
 
-    throw new Error('Image parsing is temporarily disabled because the free tier API does not support images yet. Please fill the form manually.');
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+    
+    const response = await fetch(geminiUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        contents: [
+          {
+            parts: [
+              { text: systemInstruction },
+              {
+                inline_data: {
+                  mime_type: mimeType,
+                  data: fileData
+                }
+              }
+            ]
+          }
+        ],
+        generationConfig: {
+          response_mime_type: "application/json"
+        }
+      })
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('Gemini API Error:', errorText);
+      throw new Error(`Gemini API failed: ${response.statusText}`);
+    }
+
+    const result = await response.json();
+    const extractedText = result.candidates[0].content.parts[0].text;
+    
+    let parsedData = {};
+    try {
+      parsedData = JSON.parse(extractedText);
+    } catch (e) {
+      console.error('Failed to parse Gemini output as JSON:', extractedText);
+      throw new Error('Failed to parse AI response');
+    }
+
+    return new Response(
+      JSON.stringify(parsedData),
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
+    );
   } catch (error) {
     return new Response(
       JSON.stringify({ error: error.message }),
