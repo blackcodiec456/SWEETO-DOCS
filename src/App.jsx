@@ -1084,10 +1084,12 @@ const handleAction = (actionFn) => {
                     <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center text-white text-xl shadow-md">📕</div>
                     <div className="text-left flex-1"><div className={`font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>Télécharger en PDF</div><div className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Format PDF prêt à imprimer</div></div>
                   </button>
-                  <button onClick={() => handleAction(downloadWord)} className={`w-full p-4 rounded-xl border-2 transition flex items-center gap-4 ${isDark ? 'border-[#2a3142] hover:border-blue-500 hover:bg-blue-500/10' : 'border-gray-200 hover:border-blue-500 hover:bg-blue-50'}`}>
-                    <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-xl shadow-md">📘</div>
-                    <div className="text-left flex-1"><div className={`font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>Télécharger en Word</div><div className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Format .doc modifiable</div></div>
-                  </button>
+                  {!['facture', 'adv_facture'].includes(type) && (
+                    <button onClick={() => handleAction(downloadWord)} className={`w-full p-4 rounded-xl border-2 transition flex items-center gap-4 ${isDark ? 'border-[#2a3142] hover:border-blue-500 hover:bg-blue-500/10' : 'border-gray-200 hover:border-blue-500 hover:bg-blue-50'}`}>
+                      <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-xl shadow-md">📘</div>
+                      <div className="text-left flex-1"><div className={`font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>Télécharger en Word</div><div className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Format .doc modifiable</div></div>
+                    </button>
+                  )}
                   <button onClick={() => handleAction(() => window.print())} className={`w-full p-4 rounded-xl border-2 transition flex items-center gap-4 ${isDark ? 'border-[#2a3142] hover:border-blue-500 hover:bg-blue-500/10' : 'border-gray-200 hover:border-blue-500 hover:bg-blue-50'}`}>
                     <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-gray-600 to-gray-700 flex items-center justify-center text-white text-xl shadow-md">🖨️</div>
                     <div className="text-left flex-1"><div className={`font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>Imprimer</div><div className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Envoyer à l'imprimante</div></div>
@@ -3075,9 +3077,17 @@ export default function App() {
             setHasAccess((subData.expiresAt && new Date(subData.expiresAt) > new Date()) || docCredit > 0); 
           } 
         }} 
-        type={page === 'lettre' ? 'lettre' : 'cv'} 
+        type={page} 
         cvData={cvData} 
         lettreData={lettreData} 
+        attestationData={attestationData}
+        resiliationData={resiliationData}
+        factureData={factureData}
+        quittanceData={quittanceData}
+        paieData={paieData}
+        bailData={bailData}
+        travailData={travailData}
+        statutsData={statutsData}
         template={selectedTemplate} 
         isDark={isDark} 
         hasAccess={hasAccess} 
