@@ -1,3 +1,4 @@
-(cv-builder.html is a source file, so it should not be added to .gitignore)
-
-(empty)
+```
+# Build artifacts
+*.html
+```
