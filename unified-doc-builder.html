@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Builder Pro - AI Powered</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .preview-container {
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            border-radius: 12px;
+            padding: 24px;
+            min-height: 600px;
+        }
+        
+        .document-preview {
+            background: white;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            border-radius: 4px;
+            padding: 40px;
+            min-height: 800px;
+            max-width: 210mm;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .form-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid #e5e7eb;
+            transition: all 0.3s ease;
+        }
+        
+        .form-section:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border-color: #3b82f6;
+        }
+        
+        .ai-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+        }
+        
+        .ai-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .tab-btn {
+            padding: 12px 20px;
+            border: none;
+            background: transparent;
+            color: #6b7280;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-btn.active {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.05);
+        }
+        
+        .tab-btn:hover:not(.active) {
+            color: #3b82f6;
+            background: rgba(59, 130, 246, 0.05);
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .label {
+            display: block;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .action-btn {
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 15px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #3b82f6;
+            border: 2px solid #3b82f6;
+        }
+        
+        .btn-secondary:hover {
+            background: #eff6ff;
+        }
+        
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+        
+        .template-card {
+            border: 3px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .template-card:hover {
+            border-color: #3b82f6;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        
+        .template-card.selected {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+        
+        .mini-preview {
+            height: 120px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .sidebar-item {
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        
+        .sidebar-item:hover {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+        
+        .sidebar-item.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .badge-pro {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: white;
+        }
+        
+        .badge-free {
+            background: #d1fae5;
+            color: #059669;
+        }
+        
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-area, #printable-area * {
+                visibility: visible;
+            }
+            #printable-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-file-alt text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-gray-900">Document Builder Pro</h1>
+                    <p class="text-xs text-gray-500">AI-Powered Document Creator</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="saveDocument()" class="action-btn btn-secondary text-sm py-2 px-4">
+                    <i class="fas fa-save mr-2"></i>Sauvegarder
+                </button>
+                <button onclick="downloadPDF()" class="action-btn btn-primary text-sm py-2 px-4">
+                    <i class="fas fa-download mr-2"></i>Télécharger PDF
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-6 py-6">
+        <div class="flex gap-6">
+            <!-- Sidebar Navigation -->
+            <aside class="w-64 flex-shrink-0">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sticky top-24">
+                    <h3 class="font-semibold text-gray-700 mb-4 px-2">Type de Document</h3>
+                    <nav class="space-y-1">
+                        <div class="sidebar-item active" onclick="switchDocType('cv')">
+                            <i class="fas fa-user-tie w-5"></i> CV / Curriculum Vitae
+                        </div>
+                        <div class="sidebar-item" onclick="switchDocType('lettre')">
+                            <i class="fas fa-envelope w-5"></i> Lettre de Motivation
+                        </div>
+                        <div class="sidebar-item" onclick="switchDocType('facture')">
+                            <i class="fas fa-file-invoice-dollar w-5"></i> Facture
+                        </div>
+                        <div class="sidebar-item" onclick="switchDocType('attestation')">
+                            <i class="fas fa-certificate w-5"></i> Attestation
+                        </div>
+                        <div class="sidebar-item" onclick="switchDocType('contrat_bail')">
+                            <i class="fas fa-home w-5"></i> Contrat de Bail
+                        </div>
+                        <div class="sidebar-item" onclick="switchDocType('contrat_travail')">
+                            <i class="fas fa-briefcase w-5"></i> Contrat de Travail
+                        </div>
+                        <div class="sidebar-item" onclick="switchDocType('quittance')">
+                            <i class="fas fa-receipt w-5"></i> Quittance de Loyer
+                        </div>
+                        <div class="sidebar-item" onclick="switchDocType('paie')">
+                            <i class="fas fa-money-check-alt w-5"></i> Fiche de Paie
+                        </div>
+                        <div class="sidebar-item" onclick="switchDocType('resiliation')">
+                            <i class="fas fa-times-circle w-5"></i> Résiliation
+                        </div>
+                        <div class="sidebar-item" onclick="switchDocType('statuts')">
+                            <i class="fas fa-building w-5"></i> Statuts Société
+                        </div>
+                    </nav>
+                    
+                    <div class="mt-6 pt-6 border-t border-gray-200">
+                        <div class="bg-gradient-to-br from-purple-50 to-blue-50 rounded-xl p-4">
+                            <div class="flex items-center gap-2 mb-2">
+                                <i class="fas fa-magic text-purple-600"></i>
+                                <span class="font-semibold text-purple-900">AI Assistant</span>
+                            </div>
+                            <p class="text-xs text-purple-700 mb-3">Obtenez des suggestions intelligentes pour améliorer vos documents</p>
+                            <button onclick="toggleAIPanel()" class="w-full ai-btn text-sm py-2">
+                                <i class="fas fa-robot"></i> Activer l'IA
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="flex-1">
+                <!-- Tabs for Templates -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6 overflow-hidden">
+                    <div class="border-b border-gray-200">
+                        <div class="flex">
+                            <button class="tab-btn active" onclick="switchTab('templates')">
+                                <i class="fas fa-palette mr-2"></i>Modèles
+                            </button>
+                            <button class="tab-btn" onclick="switchTab('content')">
+                                <i class="fas fa-edit mr-2"></i>Contenu
+                            </button>
+                            <button class="tab-btn" onclick="switchTab('preview')">
+                                <i class="fas fa-eye mr-2"></i>Aperçu
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Templates Panel -->
+                    <div id="templates-panel" class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-gray-900">Choisissez un modèle</h3>
+                            <span class="badge badge-free">Gratuit</span>
+                        </div>
+                        <div id="template-grid" class="template-grid">
+                            <!-- Templates will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Content Panel -->
+                    <div id="content-panel" class="p-6 hidden">
+                        <div id="form-container">
+                            <!-- Dynamic form will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Preview Panel -->
+                    <div id="preview-panel" class="p-6 hidden">
+                        <div class="preview-container">
+                            <div id="printable-area" class="document-preview">
+                                <!-- Live preview will be rendered here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- AI Panel Modal -->
+    <div id="ai-panel" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full mx-4 max-h-[80vh] overflow-hidden">
+            <div class="bg-gradient-to-r from-purple-600 to-blue-600 px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-robot text-white text-2xl"></i>
+                    <h3 class="text-xl font-bold text-white">AI Assistant</h3>
+                </div>
+                <button onclick="toggleAIPanel()" class="text-white hover:text-gray-200">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto max-h-[60vh]">
+                <div class="mb-6">
+                    <label class="label">Que voulez-vous améliorer ?</label>
+                    <select id="ai-suggestion-type" class="mb-4">
+                        <option value="summary">Résumé professionnel</option>
+                        <option value="experience">Descriptions d'expérience</option>
+                        <option value="skills">Compétences clés</option>
+                        <option value="objective">Objectif de carrière</option>
+                        <option value="cover_letter">Lettre de motivation</option>
+                    </select>
+                    <textarea id="ai-context" placeholder="Décrivez votre profil, expérience, ou ce que vous souhaitez mettre en avant..." class="mb-4"></textarea>
+                    <button onclick="getAISuggestion()" class="action-btn btn-primary w-full">
+                        <i class="fas fa-magic mr-2"></i>Générer une suggestion
+                    </button>
+                </div>
+                <div id="ai-result" class="hidden">
+                    <label class="label">Suggestion IA :</label>
+                    <div class="bg-gradient-to-br from-purple-50 to-blue-50 border border-purple-200 rounded-xl p-4 mb-4">
+                        <p id="ai-output" class="text-gray-800 whitespace-pre-wrap"></p>
+                    </div>
+                    <button onclick="applyAISuggestion()" class="action-btn btn-primary w-full">
+                        <i class="fas fa-check mr-2"></i>Appliquer cette suggestion
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let currentDocType = 'cv';
+        let selectedTemplate = null;
+        let documentData = {};
+        let aiGeneratedContent = '';
+
+        // Templates Configuration
+        const templates = {
+            cv: [
+                { id: 'cv-1', name: 'Classique', primary: '#1e40af', secondary: '#ffffff', layout: 'classic', isPro: false },
+                { id: 'cv-2', name: 'Moderne', primary: '#1e3a8a', secondary: '#f8fafc', layout: 'modern', isPro: false },
+                { id: 'cv-3', name: 'Élégant', primary: '#172554', secondary: '#fef3c7', layout: 'elegant', isPro: true },
+                { id: 'cv-4', name: 'Minimaliste', primary: '#0f172a', secondary: '#ffffff', layout: 'minimal', isPro: false }
+            ],
+            lettre: [
+                { id: 'lettre-1', name: 'Formelle', primary: '#1e40af', style: 'formal', isPro: false },
+                { id: 'lettre-2', name: 'Moderne', primary: '#1e3a8a', style: 'modern', isPro: false },
+                { id: 'lettre-3', name: 'Créative', primary: '#7c3aed', style: 'creative', isPro: true }
+            ],
+            facture: [
+                { id: 'facture-1', name: 'Standard', primary: '#3b82f6', style: 'standard', isPro: false },
+                { id: 'facture-2', name: 'Professionnel', primary: '#0f172a', style: 'pro', isPro: true }
+            ],
+            attestation: [
+                { id: 'attestation-1', name: 'Simple', primary: '#1e40af', style: 'simple', isPro: false },
+                { id: 'attestation-2', name: 'Officiel', primary: '#0f172a', style: 'official', isPro: false }
+            ],
+            contrat_bail: [
+                { id: 'bail-1', name: 'Habitation', primary: '#047857', style: 'habitation', isPro: false },
+                { id: 'bail-2', name: 'Commercial', primary: '#064e3b', style: 'commercial', isPro: true }
+            ],
+            contrat_travail: [
+                { id: 'travail-1', name: 'Standard', primary: '#b91c1c', style: 'standard', isPro: false },
+                { id: 'travail-2', name: 'Cadre', primary: '#7f1d1d', style: 'cadre', isPro: true }
+            ],
+            quittance: [
+                { id: 'quittance-1', name: 'Simple', primary: '#16a34a', style: 'simple', isPro: false },
+                { id: 'quittance-2', name: 'Détaillée', primary: '#0f172a', style: 'detail', isPro: false }
+            ],
+            paie: [
+                { id: 'paie-1', name: 'Standard', primary: '#0284c7', style: 'standard', isPro: true },
+                { id: 'paie-2', name: 'Complet', primary: '#0f172a', style: 'complete', isPro: true }
+            ],
+            resiliation: [
+                { id: 'resiliation-1', name: 'Simple', primary: '#1e3a8a', style: 'simple', isPro: false },
+                { id: 'resiliation-2', name: 'Abonnement', primary: '#172554', style: 'subscription', isPro: false }
+            ],
+            statuts: [
+                { id: 'statuts-1', name: 'SARL', primary: '#4338ca', style: 'sarl', isPro: true },
+                { id: 'statuts-2', name: 'SUARL', primary: '#3730a3', style: 'suarl', isPro: true }
+            ]
+        };
+
+        // Form Fields Configuration
+        const formFields = {
+            cv: [
+                { section: 'Informations personnelles', fields: [
+                    { key: 'fullName', label: 'Nom complet', type: 'text', placeholder: 'Jean Kouamé' },
+                    { key: 'email', label: 'Email', type: 'email', placeholder: 'jean@example.com' },
+                    { key: 'phone', label: 'Téléphone', type: 'tel', placeholder: '+225 07 07 07 07 07' },
+                    { key: 'address', label: 'Adresse', type: 'text', placeholder: 'Abidjan, Côte d\'Ivoire' },
+                    { key: 'linkedin', label: 'LinkedIn', type: 'text', placeholder: 'linkedin.com/in/jeankouame' }
+                ]},
+                { section: 'Profil professionnel', fields: [
+                    { key: 'summary', label: 'Résumé', type: 'textarea', placeholder: 'Décrivez votre profil en quelques lignes...', aiEnabled: true }
+                ]},
+                { section: 'Expérience professionnelle', fields: [
+                    { key: 'experience', label: 'Expériences', type: 'textarea', placeholder: 'Décrivez vos expériences professionnelles...', aiEnabled: true }
+                ]},
+                { section: 'Formation', fields: [
+                    { key: 'education', label: 'Diplômes et formations', type: 'textarea', placeholder: 'Listez vos diplômes et formations' }
+                ]},
+                { section: 'Compétences', fields: [
+                    { key: 'skills', label: 'Compétences clés', type: 'textarea', placeholder: 'Listez vos compétences principales...', aiEnabled: true }
+                ]}
+            ],
+            lettre: [
+                { section: 'Vos coordonnées', fields: [
+                    { key: 'senderName', label: 'Votre nom', type: 'text' },
+                    { key: 'senderAddress', label: 'Votre adresse', type: 'text' },
+                    { key: 'senderEmail', label: 'Votre email', type: 'email' },
+                    { key: 'senderPhone', label: 'Votre téléphone', type: 'tel' }
+                ]},
+                { section: 'Destinataire', fields: [
+                    { key: 'recipientName', label: 'Nom du destinataire', type: 'text' },
+                    { key: 'recipientCompany', label: 'Entreprise', type: 'text' },
+                    { key: 'recipientAddress', label: 'Adresse', type: 'text' }
+                ]},
+                { section: 'Contenu', fields: [
+                    { key: 'subject', label: 'Objet', type: 'text', placeholder: 'Objet de la lettre' },
+                    { key: 'body', label: 'Corps de la lettre', type: 'textarea', placeholder: 'Rédigez votre lettre ici...', aiEnabled: true }
+                ]}
+            ],
+            facture: [
+                { section: 'Émetteur', fields: [
+                    { key: 'companyName', label: 'Nom de l\'entreprise', type: 'text' },
+                    { key: 'companyAddress', label: 'Adresse', type: 'text' },
+                    { key: 'companyNIF', label: 'NIF', type: 'text' },
+                    { key: 'companyContact', label: 'Contact', type: 'text' }
+                ]},
+                { section: 'Client', fields: [
+                    { key: 'clientName', label: 'Nom du client', type: 'text' },
+                    { key: 'clientAddress', label: 'Adresse du client', type: 'text' },
+                    { key: 'clientNIF', label: 'NIF Client', type: 'text' }
+                ]},
+                { section: 'Facture', fields: [
+                    { key: 'invoiceNumber', label: 'Numéro de facture', type: 'text' },
+                    { key: 'invoiceDate', label: 'Date', type: 'date' },
+                    { key: 'items', label: 'Prestations/Produits (un par ligne)', type: 'textarea', placeholder: 'Description - Quantité - Prix unitaire' },
+                    { key: 'paymentTerms', label: 'Conditions de paiement', type: 'text' }
+                ]}
+            ],
+            attestation: [
+                { section: 'Émetteur', fields: [
+                    { key: 'issuerName', label: 'Nom de l\'émetteur', type: 'text' },
+                    { key: 'issuerTitle', label: 'Titre/Fonction', type: 'text' },
+                    { key: 'organization', label: 'Organisation', type: 'text' }
+                ]},
+                { section: 'Bénéficiaire', fields: [
+                    { key: 'beneficiaryName', label: 'Nom du bénéficiaire', type: 'text' },
+                    { key: 'beneficiaryDetails', label: 'Détails', type: 'textarea' }
+                ]},
+                { section: 'Contenu', fields: [
+                    { key: 'attestationText', label: 'Texte de l\'attestation', type: 'textarea', aiEnabled: true },
+                    { key: 'issueDate', label: 'Date', type: 'date' },
+                    { key: 'location', label: 'Lieu', type: 'text' }
+                ]}
+            ],
+            contrat_bail: [
+                { section: 'Parties', fields: [
+                    { key: 'landlordName', label: 'Nom du bailleur', type: 'text' },
+                    { key: 'landlordAddress', label: 'Adresse du bailleur', type: 'text' },
+                    { key: 'tenantName', label: 'Nom du locataire', type: 'text' },
+                    { key: 'tenantAddress', label: 'Adresse du locataire', type: 'text' }
+                ]},
+                { section: 'Bien loué', fields: [
+                    { key: 'propertyAddress', label: 'Adresse du bien', type: 'text' },
+                    { key: 'propertyType', label: 'Type de bien', type: 'select', options: ['Appartement', 'Maison', 'Local commercial', 'Bureau'] },
+                    { key: 'propertyArea', label: 'Surface (m²)', type: 'number' }
+                ]},
+                { section: 'Conditions', fields: [
+                    { key: 'rentAmount', label: 'Loyer mensuel', type: 'number' },
+                    { key: 'depositAmount', label: 'Caution', type: 'number' },
+                    { key: 'leaseDuration', label: 'Durée du bail', type: 'text' },
+                    { key: 'startDate', label: 'Date de début', type: 'date' }
+                ]}
+            ],
+            contrat_travail: [
+                { section: 'Employeur', fields: [
+                    { key: 'employerName', label: 'Nom de l\'employeur', type: 'text' },
+                    { key: 'employerAddress', label: 'Adresse', type: 'text' },
+                    { key: 'employerNIF', label: 'NIF', type: 'text' }
+                ]},
+                { section: 'Employé', fields: [
+                    { key: 'employeeName', label: 'Nom de l\'employé', type: 'text' },
+                    { key: 'employeeAddress', label: 'Adresse', type: 'text' },
+                    { key: 'employeePosition', label: 'Poste', type: 'text' }
+                ]},
+                { section: 'Conditions', fields: [
+                    { key: 'salary', label: 'Salaire', type: 'text' },
+                    { key: 'startDate', label: 'Date de début', type: 'date' },
+                    { key: 'contractType', label: 'Type de contrat', type: 'select', options: ['CDI', 'CDD', 'Stage', 'Temporaire'] },
+                    { key: 'workingHours', label: 'Horaires', type: 'text' }
+                ]}
+            ],
+            quittance: [
+                { section: 'Propriétaire', fields: [
+                    { key: 'ownerName', label: 'Nom du propriétaire', type: 'text' },
+                    { key: 'ownerAddress', label: 'Adresse', type: 'text' }
+                ]},
+                { section: 'Locataire', fields: [
+                    { key: 'tenantName', label: 'Nom du locataire', type: 'text' }
+                ]},
+                { section: 'Paiement', fields: [
+                    { key: 'rentPeriod', label: 'Période de loyer', type: 'text', placeholder: 'ex: Janvier 2025' },
+                    { key: 'amount', label: 'Montant payé', type: 'number' },
+                    { key: 'paymentDate', label: 'Date de paiement', type: 'date' },
+                    { key: 'paymentMethod', label: 'Mode de paiement', type: 'select', options: ['Espèces', 'Chèque', 'Virement', 'Mobile Money'] }
+                ]}
+            ],
+            paie: [
+                { section: 'Employeur', fields: [
+                    { key: 'companyName', label: 'Entreprise', type: 'text' },
+                    { key: 'companyNIF', label: 'NIF', type: 'text' }
+                ]},
+                { section: 'Employé', fields: [
+                    { key: 'employeeName', label: 'Nom', type: 'text' },
+                    { key: 'employeePosition', label: 'Poste', type: 'text' },
+                    { key: 'matricule', label: 'Matricule', type: 'text' }
+                ]},
+                { section: 'Salaire', fields: [
+                    { key: 'baseSalary', label: 'Salaire de base', type: 'number' },
+                    { key: 'allowances', label: 'Allocations', type: 'text' },
+                    { key: 'deductions', label: 'Retenues', type: 'text' },
+                    { key: 'netSalary', label: 'Salaire net', type: 'number' },
+                    { key: 'payPeriod', label: 'Période de paie', type: 'text' }
+                ]}
+            ],
+            resiliation: [
+                { section: 'Émetteur', fields: [
+                    { key: 'senderName', label: 'Votre nom', type: 'text' },
+                    { key: 'senderAddress', label: 'Votre adresse', type: 'text' },
+                    { key: 'senderContact', label: 'Contact', type: 'text' }
+                ]},
+                { section: 'Destinataire', fields: [
+                    { key: 'recipientName', label: 'Nom de l\'organisme', type: 'text' },
+                    { key: 'recipientAddress', label: 'Adresse', type: 'text' }
+                ]},
+                { section: 'Résiliation', fields: [
+                    { key: 'contractReference', label: 'Référence du contrat', type: 'text' },
+                    { key: 'resiliationReason', label: 'Motif', type: 'textarea', aiEnabled: true },
+                    { key: 'effectiveDate', label: 'Date d\'effet', type: 'date' }
+                ]}
+            ],
+            statuts: [
+                { section: 'Société', fields: [
+                    { key: 'companyName', label: 'Nom de la société', type: 'text' },
+                    { key: 'companyForm', label: 'Forme juridique', type: 'select', options: ['SARL', 'SUARL', 'SA'] },
+                    { key: 'capital', label: 'Capital social', type: 'number' },
+                    { key: 'headquarters', label: 'Siège social', type: 'text' }
+                ]},
+                { section: 'Associés', fields: [
+                    { key: 'associates', label: 'Liste des associés', type: 'textarea' }
+                ]},
+                { section: 'Gérance', fields: [
+                    { key: 'manager', label: 'Gérant', type: 'text' },
+                    { key: 'managerPowers', label: 'Pouvoirs du gérant', type: 'textarea' }
+                ]}
+            ]
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTemplates();
+            loadForm();
+            updatePreview();
+        });
+
+        function switchDocType(type) {
+            currentDocType = type;
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            selectedTemplate = null;
+            documentData = {};
+            loadTemplates();
+            loadForm();
+            updatePreview();
+            switchTab('templates');
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.closest('.tab-btn').classList.add('active');
+            
+            document.getElementById('templates-panel').classList.add('hidden');
+            document.getElementById('content-panel').classList.add('hidden');
+            document.getElementById('preview-panel').classList.add('hidden');
+            
+            document.getElementById(`${tab}-panel`).classList.remove('hidden');
+        }
+
+        function loadTemplates() {
+            const grid = document.getElementById('template-grid');
+            const docTemplates = templates[currentDocType] || [];
+            
+            grid.innerHTML = docTemplates.map(template => `
+                <div class="template-card ${selectedTemplate?.id === template.id ? 'selected' : ''}" 
+                     onclick="selectTemplate('${template.id}')">
+                    <div class="mini-preview" style="background: linear-gradient(135deg, ${template.primary}20 0%, ${template.primary}10 100%); border: 2px solid ${template.primary};">
+                        <div style="padding: 12px; height: 100%;">
+                            <div style="height: 8px; width: 60%; background: ${template.primary}; border-radius: 4px; margin-bottom: 8px;"></div>
+                            <div style="height: 4px; width: 80%; background: ${template.primary}60; border-radius: 2px; margin-bottom: 4px;"></div>
+                            <div style="height: 4px; width: 40%; background: ${template.primary}60; border-radius: 2px;"></div>
+                        </div>
+                    </div>
+                    <div class="font-semibold text-sm text-gray-900">${template.name}</div>
+                    <span class="badge ${template.isPro ? 'badge-pro' : 'badge-free'} mt-2">${template.isPro ? 'PRO' : 'Gratuit'}</span>
+                </div>
+            `).join('');
+        }
+
+        function selectTemplate(templateId) {
+            const docTemplates = templates[currentDocType] || [];
+            selectedTemplate = docTemplates.find(t => t.id === templateId);
+            loadTemplates();
+            updatePreview();
+        }
+
+        function loadForm() {
+            const container = document.getElementById('form-container');
+            const fields = formFields[currentDocType] || [];
+            
+            container.innerHTML = fields.map(section => `
+                <div class="form-section">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-semibold text-gray-900">${section.section}</h4>
+                        ${section.fields.some(f => f.aiEnabled) ? `
+                            <button onclick="openAIForSection('${section.section}')" class="ai-btn text-xs">
+                                <i class="fas fa-magic"></i> Aide IA
+                            </button>
+                        ` : ''}
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${section.fields.map(field => renderField(field)).join('')}
+                    </div>
+                </div>
+            `).join('');
+            
+            // Add event listeners
+            container.querySelectorAll('input, textarea, select').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    documentData[e.target.dataset.key] = e.target.value;
+                    updatePreview();
+                });
+            });
+        }
+
+        function renderField(field) {
+            const value = documentData[field.key] || '';
+            
+            if (field.type === 'textarea') {
+                return `
+                    <div class="md:col-span-2">
+                        <label class="label">${field.label}</label>
+                        <textarea data-key="${field.key}" placeholder="${field.placeholder || ''}">${value}</textarea>
+                    </div>
+                `;
+            } else if (field.type === 'select') {
+                return `
+                    <div>
+                        <label class="label">${field.label}</label>
+                        <select data-key="${field.key}">
+                            <option value="">Sélectionner...</option>
+                            ${field.options.map(opt => `<option value="${opt}" ${value === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                        </select>
+                    </div>
+                `;
+            }
+            
+            return `
+                <div>
+                    <label class="label">${field.label}</label>
+                    <input type="${field.type}" data-key="${field.key}" placeholder="${field.placeholder || ''}" value="${value}">
+                </div>
+            `;
+        }
+
+        function updatePreview() {
+            const container = document.getElementById('printable-area');
+            
+            if (!selectedTemplate) {
+                container.innerHTML = `
+                    <div class="flex items-center justify-center h-full text-gray-400">
+                        <div class="text-center">
+                            <i class="fas fa-file-alt text-6xl mb-4"></i>
+                            <p class="text-lg">Sélectionnez un modèle pour commencer</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Render based on document type
+            switch(currentDocType) {
+                case 'cv':
+                    container.innerHTML = renderCVPreview();
+                    break;
+                case 'lettre':
+                    container.innerHTML = renderLettrePreview();
+                    break;
+                case 'facture':
+                    container.innerHTML = renderFacturePreview();
+                    break;
+                case 'attestation':
+                    container.innerHTML = renderAttestationPreview();
+                    break;
+                case 'contrat_bail':
+                    container.innerHTML = renderBailPreview();
+                    break;
+                case 'contrat_travail':
+                    container.innerHTML = renderTravailPreview();
+                    break;
+                case 'quittance':
+                    container.innerHTML = renderQuittancePreview();
+                    break;
+                case 'paie':
+                    container.innerHTML = renderPaiePreview();
+                    break;
+                case 'resiliation':
+                    container.innerHTML = renderResiliationPreview();
+                    break;
+                case 'statuts':
+                    container.innerHTML = renderStatutsPreview();
+                    break;
+                default:
+                    container.innerHTML = '<p>Sélectionnez un type de document</p>';
+            }
+        }
+
+        function renderCVPreview() {
+            const data = documentData;
+            const t = selectedTemplate;
+            
+            return `
+                <div style="min-height: 800px; font-family: 'Inter', sans-serif;">
+                    <div style="background: ${t.primary}; color: white; padding: 30px; text-align: center;">
+                        <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 8px;">${data.fullName || 'Votre Nom'}</h1>
+                        <p style="font-size: 14px; opacity: 0.9;">${data.email || 'email@example.com'} | ${data.phone || '+225 XX XX XX XX XX'}</p>
+                        <p style="font-size: 14px; opacity: 0.9;">${data.address || 'Abidjan, Côte d\'Ivoire'}</p>
+                    </div>
+                    
+                    <div style="padding: 30px;">
+                        ${data.summary ? `
+                            <div style="margin-bottom: 25px;">
+                                <h2 style="color: ${t.primary}; font-size: 16px; font-weight: 600; border-bottom: 2px solid ${t.primary}; padding-bottom: 5px; margin-bottom: 12px;">PROFIL PROFESSIONNEL</h2>
+                                <p style="line-height: 1.6; color: #374151;">${data.summary}</p>
+                            </div>
+                        ` : ''}
+                        
+                        ${data.experience ? `
+                            <div style="margin-bottom: 25px;">
+                                <h2 style="color: ${t.primary}; font-size: 16px; font-weight: 600; border-bottom: 2px solid ${t.primary}; padding-bottom: 5px; margin-bottom: 12px;">EXPÉRIENCE PROFESSIONNELLE</h2>
+                                <div style="line-height: 1.6; color: #374151; white-space: pre-wrap;">${data.experience}</div>
+                            </div>
+                        ` : ''}
+                        
+                        ${data.education ? `
+                            <div style="margin-bottom: 25px;">
+                                <h2 style="color: ${t.primary}; font-size: 16px; font-weight: 600; border-bottom: 2px solid ${t.primary}; padding-bottom: 5px; margin-bottom: 12px;">FORMATION</h2>
+                                <div style="line-height: 1.6; color: #374151; white-space: pre-wrap;">${data.education}</div>
+                            </div>
+                        ` : ''}
+                        
+                        ${data.skills ? `
+                            <div>
+                                <h2 style="color: ${t.primary}; font-size: 16px; font-weight: 600; border-bottom: 2px solid ${t.primary}; padding-bottom: 5px; margin-bottom: 12px;">COMPÉTENCES</h2>
+                                <div style="line-height: 1.6; color: #374151; white-space: pre-wrap;">${data.skills}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLettrePreview() {
+            const data = documentData;
+            const t = selectedTemplate;
+            
+            return `
+                <div style="padding: 40px; font-family: 'Inter', sans-serif; line-height: 1.8;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 40px;">
+                        <div>
+                            <strong>${data.senderName || 'Votre Nom'}</strong><br>
+                            ${data.senderAddress || ''}<br>
+                            ${data.senderEmail || ''}<br>
+                            ${data.senderPhone || ''}
+                        </div>
+                        <div style="text-align: right;">
+                            <strong>${data.recipientName || 'Destinataire'}</strong><br>
+                            ${data.recipientCompany || ''}<br>
+                            ${data.recipientAddress || ''}
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 30px;">
+                        <strong>Objet :</strong> ${data.subject || '[Objet de la lettre]'}
+                    </div>
+                    
+                    <div style="line-height: 2; color: #374151; white-space: pre-wrap;">
+                        ${data.body || '[Corps de la lettre]'}
+                    </div>
+                    
+                    <div style="margin-top: 40px;">
+                        <p>Veuillez agréer, Madame, Monsieur, l'expression de mes salutations distinguées.</p>
+                        <div style="margin-top: 30px; text-align: right;">
+                            <strong>${data.senderName || 'Votre Nom'}</strong>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderFacturePreview() {
+            const data = documentData;
+            const t = selectedTemplate;
+            
+            return `
+                <div style="padding: 30px; font-family: 'Inter', sans-serif;">
+                    <div style="display: flex; justify-content: space-between; border-bottom: 3px solid ${t.primary}; padding-bottom: 20px; margin-bottom: 30px;">
+                        <div>
+                            <h1 style="color: ${t.primary}; font-size: 24px; margin-bottom: 10px;">FACTURE</h1>
+                            <p style="color: #6b7280;">N° ${data.invoiceNumber || 'XXXX'}</p>
+                            <p style="color: #6b7280;">Date: ${data.invoiceDate || '--/--/----'}</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <strong>${data.companyName || 'Votre Entreprise'}</strong><br>
+                            ${data.companyAddress || ''}<br>
+                            NIF: ${data.companyNIF || ''}<br>
+                            ${data.companyContact || ''}
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 30px;">
+                        <strong style="color: ${t.primary};">Client:</strong><br>
+                        ${data.clientName || ''}<br>
+                        ${data.clientAddress || ''}<br>
+                        NIF: ${data.clientNIF || ''}
+                    </div>
+                    
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;">
+                        <thead>
+                            <tr style="background: ${t.primary}; color: white;">
+                                <th style="padding: 12px; text-align: left;">Description</th>
+                                <th style="padding: 12px; text-align: center;">Quantité</th>
+                                <th style="padding: 12px; text-align: right;">Prix Unit.</th>
+                                <th style="padding: 12px; text-align: right;">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="4" style="padding: 20px; text-align: center; color: #9ca3af;">
+                                    ${data.items ? data.items.split('\n').map(item => `<div>${item}</div>`).join('') : 'Ajoutez des prestations'}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div style="text-align: right; margin-top: 20px;">
+                        <p><strong>Conditions:</strong> ${data.paymentTerms || 'À préciser'}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAttestationPreview() {
+            const data = documentData;
+            const t = selectedTemplate;
+            
+            return `
+                <div style="padding: 40px; font-family: 'Inter', sans-serif; line-height: 2;">
+                    <h1 style="text-align: center; color: ${t.primary}; font-size: 20px; margin-bottom: 30px; text-transform: uppercase;">ATTESTATION</h1>
+                    
+                    <div style="margin-bottom: 30px;">
+                        Je soussigné(e), <strong>${data.issuerName || '[Nom]'}</strong>, 
+                        ${data.issuerTitle || '[Fonction]'} au sein de <strong>${data.organization || '[Organisation]'}</strong>,
+                        certifie par la présente que :
+                    </div>
+                    
+                    <div style="background: #f9fafb; padding: 20px; border-left: 4px solid ${t.primary}; margin: 20px 0;">
+                        <strong>${data.beneficiaryName || '[Nom du bénéficiaire]'}</strong><br>
+                        ${data.beneficiaryDetails || ''}
+                    </div>
+                    
+                    <div style="line-height: 2; margin: 20px 0; white-space: pre-wrap;">
+                        ${data.attestationText || '[Texte de l\'attestation]'}
+                    </div>
+                    
+                    <div style="margin-top: 50px; display: flex; justify-content: space-between;">
+                        <div>
+                            Fait à <strong>${data.location || '[Lieu]'}</strong><br>
+                            Le <strong>${data.issueDate || '[Date]'}</strong>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="border-top: 1px solid #000; padding-top: 10px; width: 200px;">
+                                Signature et Cachet
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderBailPreview() {
+            const data = documentData;
+            const t = selectedTemplate;
+            
+            return `
+                <div style="padding: 40px; font-family: 'Inter', sans-serif; line-height: 1.8;">
+                    <h1 style="text-align: center; color: ${t.primary}; font-size: 20px; margin-bottom: 30px; text-transform: uppercase;">CONTRAT DE BAIL</h1>
+                    
+                    <div style="margin-bottom: 30px;">
+                        <strong>ENTRE LES SOUSSIGNÉS :</strong><br><br>
+                        <strong>Le Bailleur :</strong> ${data.landlordName || '[Nom]'}<br>
+                        Adresse: ${data.landlordAddress || '[Adresse]'}<br><br>
+                        <strong>Le Locataire :</strong> ${data.tenantName || '[Nom]'}<br>
+                        Adresse: ${data.tenantAddress || '[Adresse]'}
+                    </div>
+                    
+                    <div style="margin-bottom: 30px;">
+                        <strong>OBJET DU CONTRAT :</strong><br><br>
+                        Le bailleur donne en location au locataire qui accepte :<br>
+                        ${data.propertyType || '[Type]'} d'une surface de ${data.propertyArea || '[Surface]'} m²<br>
+                        Situé à : ${data.propertyAddress || '[Adresse]'}
+                    </div>
+                    
+                    <div style="margin-bottom: 30px;">
+                        <strong>CONDITIONS FINANCIÈRES :</strong><br><br>
+                        • Loyer mensuel : ${data.rentAmount ? Number(data.rentAmount).toLocaleString() + ' FCFA' : '[Montant]'}<br>
+                        • Caution : ${data.depositAmount ? Number(data.depositAmount).toLocaleString() + ' FCFA' : '[Montant]'}<br>
+                        • Durée du bail : ${data.leaseDuration || '[Durée]'}<br>
+                        • Date d'effet : ${data.startDate || '[Date]'}
+                    </div>
+                    
+                    <div style="margin-top: 50px; display: flex; justify-content: space-between;">
+                        <div style="text-align: center;">
+                            <div style="border-top: 1px solid #000; padding-top: 10px; width: 200px;">Le Bailleur</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="border-top: 1px solid #000; padding-top: 10px; width: 200px;">Le Locataire</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTravailPreview() {
+            const data = documentData;
+            const t = selectedTemplate;
+            
+            return `
+                <div style="padding: 40px; font-family: 'Inter', sans-serif; line-height: 1.8;">
+                    <h1 style="text-align: center; color: ${t.primary}; font-size: 20px; margin-bottom: 30px; text-transform: uppercase;">CONTRAT DE TRAVAIL</h1>
+                    
+                    <div style="margin-bottom: 30px;">
+                        <strong>ENTRE :</strong><br><br>
+                        L'employeur : ${data.employerName || '[Nom]'}<br>
+                        Adresse : ${data.employerAddress || '[Adresse]'}<br>
+                        NIF : ${data.employerNIF || '[NIF]'}<br><br>
+                        <strong>ET :</strong><br><br>
+                        L'employé : ${data.employeeName || '[Nom]'}<br>
+                        Adresse : ${data.employeeAddress || '[Adresse]'}<br>
+                        Poste : ${data.employeePosition || '[Poste]'}
+                    </div>
+                    
+                    <div style="margin-bottom: 30px;">
+                        <strong>CONDITIONS DU CONTRAT :</strong><br><br>
+                        • Type de contrat : ${data.contractType || '[Type]'}<br>
+                        • Date de début : ${data.startDate || '[Date]'}<br>
+                        • Rémunération : ${data.salary || '[Salaire]'}<br>
+                        • Horaires : ${data.workingHours || '[Horaires]'}
+                    </div>
+                    
+                    <div style="margin-top: 50px; display: flex; justify-content: space-between;">
+                        <div style="text-align: center;">
+                            <div style="border-top: 1px solid #000; padding-top: 10px; width: 200px;">L'Employeur</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="border-top: 1px solid #000; padding-top: 10px; width: 200px;">L'Employé</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderQuittancePreview() {
+            const data = documentData;
+            const t = selectedTemplate;
+            
+            return `
+                <div style="padding: 40px; font-family: 'Inter', sans-serif;">
+                    <h1 style="text-align: center; color: ${t.primary}; font-size: 20px; margin-bottom: 30px; text-transform: uppercase; border: 3px solid ${t.primary}; padding: 20px;">QUITTANCE DE LOYER</h1>
+                    
+                    <div style="margin: 30px 0;">
+                        <strong>Je soussigné,</strong> ${data.ownerName || '[Nom du propriétaire]'}<br>
+                        Demeurant à : ${data.ownerAddress || '[Adresse]'}<br><br>
+                        <strong>Reconnais avoir reçu de :</strong> ${data.tenantName || '[Nom du locataire]'}<br>
+                        La somme de : <strong style="color: ${t.primary}; font-size: 18px;">${data.amount ? Number(data.amount).toLocaleString() + ' FCFA' : '[Montant]'}</strong><br>
+                        Au titre du loyer de : <strong>${data.rentPeriod || '[Période]'}</strong><br>
+                        Payable le : ${data.paymentDate || '[Date]'}<br>
+                        Mode de paiement : ${data.paymentMethod || '[Mode]'}
+                    </div>
+                    
+                    <div style="margin-top: 50px; display: flex; justify-content: space-between;">
+                        <div>
+                            Fait pour servir et valoir ce que de droit.
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="border-top: 1px solid #000; padding-top: 10px; width: 200px;">Signature</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPaiePreview() {
+            const data = documentData;
+            const t = selectedTemplate;
+            
+            return `
+                <div style="padding: 30px; font-family: 'Inter', sans-serif;">
+                    <div style="border: 2px solid ${t.primary}; padding: 20px; margin-bottom: 20px;">
+                        <h1 style="text-align: center; color: ${t.primary}; font-size: 18px; margin-bottom: 10px;">BULLETIN DE PAIE</h1>
+                        <p style="text-align: center; color: #6b7280;">Période : ${data.payPeriod || '[Période]'}</p>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 30px;">
+                        <div>
+                            <strong>Employeur :</strong><br>
+                            ${data.companyName || '[Entreprise]'}<br>
+                            NIF : ${data.companyNIF || '[NIF]'}
+                        </div>
+                        <div>
+                            <strong>Employé :</strong><br>
+                            ${data.employeeName || '[Nom]'}<br>
+                            Poste : ${data.employeePosition || '[Poste]'}<br>
+                            Matricule : ${data.matricule || '[Matricule]'}
+                        </div>
+                    </div>
+                    
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: ${t.primary}; color: white;">
+                                <th style="padding: 12px; text-align: left;">Rubrique</th>
+                                <th style="padding: 12px; text-align: right;">Montant</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="border-bottom: 1px solid #e5e7eb;">
+                                <td style="padding: 12px;">Salaire de base</td>
+                                <td style="padding: 12px; text-align: right;">${data.baseSalary ? Number(data.baseSalary).toLocaleString() + ' FCFA' : '-'}</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid #e5e7eb;">
+                                <td style="padding: 12px;">Allocations</td>
+                                <td style="padding: 12px; text-align: right;">${data.allowances || '-'}</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid #e5e7eb;">
+                                <td style="padding: 12px;">Retenues</td>
+                                <td style="padding: 12px; text-align: right; color: #dc2626;">${data.deductions || '-'}</td>
+                            </tr>
+                            <tr style="background: #f0fdf4; font-weight: bold;">
+                                <td style="padding: 12px; color: ${t.primary};">SALAIRE NET</td>
+                                <td style="padding: 12px; text-align: right; color: ${t.primary}; font-size: 18px;">${data.netSalary ? Number(data.netSalary).toLocaleString() + ' FCFA' : '-'}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderResiliationPreview() {
+            const data = documentData;
+            const t = selectedTemplate;
+            
+            return `
+                <div style="padding: 40px; font-family: 'Inter', sans-serif; line-height: 1.8;">
+                    <h1 style="text-align: center; color: ${t.primary}; font-size: 20px; margin-bottom: 30px; text-transform: uppercase;">LETTRE DE RÉSILIATION</h1>
+                    
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 40px;">
+                        <div>
+                            <strong>${data.senderName || '[Votre Nom]'}</strong><br>
+                            ${data.senderAddress || ''}<br>
+                            ${data.senderContact || ''}
+                        </div>
+                        <div style="text-align: right;">
+                            <strong>${data.recipientName || '[Organisme]'}</strong><br>
+                            ${data.recipientAddress || ''}
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 30px;">
+                        <strong>Objet :</strong> Résiliation du contrat n° ${data.contractReference || '[Référence]'}
+                    </div>
+                    
+                    <div style="line-height: 2; margin: 20px 0; white-space: pre-wrap;">
+                        ${data.resiliationReason || 'Je vous informe par la présente de ma décision de résilier mon contrat.'}
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        Cette résiliation prendra effet à compter du : <strong>${data.effectiveDate || '[Date]'}</strong>
+                    </div>
+                    
+                    <div style="margin-top: 40px;">
+                        <p>Veuillez agréer, Madame, Monsieur, l'expression de mes salutations distinguées.</p>
+                        <div style="margin-top: 30px; text-align: right;">
+                            <strong>${data.senderName || '[Votre Nom]'}</strong>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderStatutsPreview() {
+            const data = documentData;
+            const t = selectedTemplate;
+            
+            return `
+                <div style="padding: 40px; font-family: 'Inter', sans-serif; line-height: 1.8;">
+                    <h1 style="text-align: center; color: ${t.primary}; font-size: 20px; margin-bottom: 30px; text-transform: uppercase;">STATUTS DE LA SOCIÉTÉ</h1>
+                    
+                    <div style="margin-bottom: 30px;">
+                        <strong>ARTICLE 1 - FORME JURIDIQUE</strong><br>
+                        Il est formé une ${data.companyForm || '[Forme]'} dénommée :<br>
+                        <strong style="color: ${t.primary}; font-size: 18px;">${data.companyName || '[Nom de la société]'}</strong>
+                    </div>
+                    
+                    <div style="margin-bottom: 30px;">
+                        <strong>ARTICLE 2 - SIÈGE SOCIAL</strong><br>
+                        Le siège social est fixé à : ${data.headquarters || '[Adresse]'}
+                    </div>
+                    
+                    <div style="margin-bottom: 30px;">
+                        <strong>ARTICLE 3 - CAPITAL SOCIAL</strong><br>
+                        Le capital social est fixé à la somme de : 
+                        <strong style="color: ${t.primary};">${data.capital ? Number(data.capital).toLocaleString() + ' FCFA' : '[Montant]'}</strong>
+                    </div>
+                    
+                    <div style="margin-bottom: 30px;">
+                        <strong>ARTICLE 4 - ASSOCIÉS</strong><br>
+                        ${data.associates ? data.associates.split('\n').map(a => `• ${a}`).join('<br>') : '[Liste des associés]'}
+                    </div>
+                    
+                    <div style="margin-bottom: 30px;">
+                        <strong>ARTICLE 5 - GÉRANCE</strong><br>
+                        La société est gérée par : <strong>${data.manager || '[Nom du gérant]'}</strong><br><br>
+                        Pouvoirs du gérant :<br>
+                        ${data.managerPowers || '[Description des pouvoirs]'}
+                    </div>
+                    
+                    <div style="margin-top: 50px;">
+                        <p>Fait en plusieurs exemplaires originaux</p>
+                        <div style="display: flex; justify-content: space-around; margin-top: 40px;">
+                            ${data.associates ? data.associates.split('\n').map(a => `
+                                <div style="text-align: center;">
+                                    <div style="border-top: 1px solid #000; padding-top: 10px; width: 150px;">${a.split('-')[0] || 'Associé'}</div>
+                                </div>
+                            `).join('') : '<div>Signatures des associés</div>'}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // AI Functions
+        function toggleAIPanel() {
+            const panel = document.getElementById('ai-panel');
+            panel.classList.toggle('hidden');
+            panel.classList.toggle('flex');
+        }
+
+        function openAIForSection(section) {
+            toggleAIPanel();
+            const typeMap = {
+                'Profil professionnel': 'summary',
+                'Expérience professionnelle': 'experience',
+                'Compétences': 'skills',
+                'Contenu': 'cover_letter',
+                'Résiliation': 'summary'
+            };
+            document.getElementById('ai-suggestion-type').value = typeMap[section] || 'summary';
+        }
+
+        async function getAISuggestion() {
+            const suggestionType = document.getElementById('ai-suggestion-type').value;
+            const context = document.getElementById('ai-context').value;
+            const resultDiv = document.getElementById('ai-result');
+            const output = document.getElementById('ai-output');
+            
+            output.textContent = "Génération en cours...";
+            resultDiv.classList.remove('hidden');
+            
+            // Simulate AI response (replace with actual API call)
+            setTimeout(() => {
+                const suggestions = {
+                    summary: `Professionnel dynamique avec plus de 5 ans d'expérience dans le domaine. Doté d'excellentes capacités d'analyse et de résolution de problèmes. Passionné par l'innovation et toujours à la recherche de nouveaux défis.`,
+                    experience: `• Gestion de projets complexes avec des équipes multidisciplinaires\n• Développement et mise en œuvre de stratégies optimisées\n• Augmentation de la productivité de 30% grâce à l'automatisation\n• Formation et mentorat de juniors`,
+                    skills: `• Gestion de projet (Agile, Scrum)\n• Maîtrise des outils bureautiques\n• Excellente communication écrite et orale\n• Leadership et travail d'équipe\n• Analyse de données`,
+                    objective: `Rejoindre une entreprise innovante où je pourrai mettre à profit mes compétences et contribuer activement à la croissance de l'organisation tout en évoluant professionnellement.`,
+                    cover_letter: `Madame, Monsieur,\n\nActuellement à la recherche de nouvelles opportunités professionnelles, je me permets de vous adresser ma candidature.\n\nFort de mon expérience et de mes compétences, je suis convaincu de pouvoir apporter une valeur ajoutée à votre entreprise.\n\nJe reste à votre disposition pour un entretien.\n\nCordialement,`
+                };
+                
+                aiGeneratedContent = suggestions[suggestionType] || suggestions.summary;
+                output.textContent = aiGeneratedContent;
+            }, 1500);
+        }
+
+        function applyAISuggestion() {
+            const suggestionType = document.getElementById('ai-suggestion-type').value;
+            const fieldMap = {
+                'summary': 'summary',
+                'experience': 'experience',
+                'skills': 'skills',
+                'objective': 'summary',
+                'cover_letter': 'body'
+            };
+            
+            const targetField = fieldMap[suggestionType];
+            if (targetField) {
+                documentData[targetField] = aiGeneratedContent;
+                const textarea = document.querySelector(`textarea[data-key="${targetField}"]`);
+                if (textarea) {
+                    textarea.value = aiGeneratedContent;
+                }
+                updatePreview();
+                toggleAIPanel();
+            }
+        }
+
+        // Save & Export
+        function saveDocument() {
+            localStorage.setItem(`doc_${currentDocType}`, JSON.stringify({
+                template: selectedTemplate,
+                data: documentData
+            }));
+            alert('Document sauvegardé avec succès !');
+        }
+
+        function downloadPDF() {
+            window.print();
+        }
+    </script>
+</body>
+</html>
