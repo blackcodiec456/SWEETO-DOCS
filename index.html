@@ -1,14 +1,519 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SWEETO-DOCS</title>
-    <script src="https://cdn.cinetpay.com/seamless/main.js"></script>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Document Wizard</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-sidebar: #f8fafc;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --paper-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+        
+        body { display: flex; height: 100vh; overflow: hidden; background: #f1f5f9; color: var(--text-main); }
+
+        /* Sidebar */
+        .sidebar { width: 260px; background: white; border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 10; }
+        .logo { padding: 20px; font-size: 1.2rem; font-weight: 800; color: var(--primary); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+        .doc-list { flex: 1; overflow-y: auto; padding: 10px; }
+        .doc-item { padding: 12px 15px; margin-bottom: 5px; border-radius: 8px; cursor: pointer; color: var(--text-muted); font-weight: 500; transition: all 0.2s; display: flex; align-items: center; gap: 10px; }
+        .doc-item:hover { background: #f1f5f9; color: var(--text-main); }
+        .doc-item.active { background: #eff6ff; color: var(--primary); }
+        .doc-icon { width: 20px; text-align: center; }
+
+        /* Main Area */
+        .main-content { flex: 1; display: flex; overflow: hidden; }
+
+        /* Editor Panel (Left) */
+        .editor-panel { width: 45%; padding: 30px; overflow-y: auto; background: white; border-right: 1px solid var(--border); }
+        .panel-header { margin-bottom: 25px; }
+        .panel-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 5px; }
+        .panel-subtitle { color: var(--text-muted); font-size: 0.9rem; }
+
+        .form-section { margin-bottom: 25px; }
+        .section-label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-main); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        .input-group { position: relative; margin-bottom: 15px; }
+        .input-row { display: flex; gap: 15px; }
+        .input-row .input-group { flex: 1; }
+        
+        input, textarea, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; transition: border 0.2s; background: #fff; }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); ring: 2px solid rgba(37, 99, 235, 0.1); }
+        textarea { resize: vertical; min-height: 80px; }
+
+        .ai-btn { position: absolute; right: 8px; top: 8px; background: #f0f9ff; color: var(--primary); border: none; border-radius: 4px; padding: 4px 8px; font-size: 0.75rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.2s; }
+        .ai-btn:hover { background: var(--primary); color: white; }
+        .ai-btn svg { width: 14px; height: 14px; }
+
+        .action-bar { position: sticky; bottom: 0; background: white; padding-top: 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+        .btn { padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; border: none; font-size: 0.95rem; transition: all 0.2s; }
+        .btn-secondary { background: white; border: 1px solid var(--border); color: var(--text-main); }
+        .btn-secondary:hover { background: #f8fafc; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        /* Preview Panel (Right) */
+        .preview-panel { width: 55%; background: #e2e8f0; padding: 40px; overflow-y: auto; display: flex; justify-content: center; }
+        
+        /* A4 Paper Simulation */
+        .a4-page {
+            width: 210mm;
+            min-height: 297mm;
+            background: white;
+            box-shadow: var(--paper-shadow);
+            padding: 20mm;
+            position: relative;
+            transform-origin: top center;
+            transition: transform 0.3s ease;
+        }
+
+        /* Document Content Styles (Dynamic) */
+        .doc-content { font-family: 'Times New Roman', serif; line-height: 1.6; color: #000; }
+        
+        /* CV Specific Styles */
+        .cv-header { border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 20px; }
+        .cv-name { font-size: 24pt; font-weight: bold; text-transform: uppercase; }
+        .cv-contact { font-size: 10pt; margin-top: 5px; }
+        .cv-section-title { font-size: 12pt; font-weight: bold; border-bottom: 1px solid #ccc; margin-top: 15px; margin-bottom: 8px; text-transform: uppercase; }
+        .cv-item { margin-bottom: 10px; }
+        .cv-item-header { display: flex; justify-content: space-between; font-weight: bold; font-size: 11pt; }
+        .cv-item-sub { font-style: italic; font-size: 10pt; }
+        .cv-desc { font-size: 10pt; margin-top: 4px; white-space: pre-line; }
+
+        /* Letter/Contract Styles */
+        .letter-header { text-align: right; margin-bottom: 30px; }
+        .letter-date { margin-bottom: 20px; }
+        .letter-body { text-align: justify; margin-bottom: 40px; white-space: pre-line; }
+        .letter-signature { margin-top: 50px; }
+
+        /* Invoice Styles */
+        .invoice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; }
+        .invoice-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .invoice-table th { background: #f3f4f6; text-align: left; padding: 8px; border: 1px solid #ddd; }
+        .invoice-table td { padding: 8px; border: 1px solid #ddd; }
+        .invoice-total { text-align: right; margin-top: 20px; font-weight: bold; font-size: 1.2em; }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            body { flex-direction: column; overflow: auto; }
+            .sidebar { width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+            .doc-list { display: flex; overflow-x: auto; padding: 10px; }
+            .doc-item { white-space: nowrap; margin-right: 10px; margin-bottom: 0; }
+            .main-content { flex-direction: column; }
+            .editor-panel, .preview-panel { width: 100%; }
+            .preview-panel { padding: 20px; background: #cbd5e1; }
+            .a4-page { transform: scale(0.6); margin-bottom: -40%; }
+        }
+
+        /* Print Styles */
+        @media print {
+            body { background: white; height: auto; overflow: visible; }
+            .sidebar, .editor-panel, .action-bar { display: none; }
+            .main-content { display: block; }
+            .preview-panel { width: 100%; padding: 0; background: white; overflow: visible; }
+            .a4-page { box-shadow: none; margin: 0; width: 100%; height: auto; transform: none; padding: 0; }
+            @page { margin: 15mm; size: A4; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            DocWizard AI
+        </div>
+        <div class="doc-list" id="docList">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        
+        <!-- Left: Editor Form -->
+        <div class="editor-panel">
+            <div class="panel-header">
+                <h1 class="panel-title" id="formTitle">CV Builder</h1>
+                <p class="panel-subtitle">Fill in the details. AI will help you write.</p>
+            </div>
+
+            <form id="documentForm">
+                <!-- Dynamic Form Fields Injected Here -->
+                <div id="formFields"></div>
+                
+                <div class="action-bar">
+                    <button type="button" class="btn btn-secondary" onclick="clearForm()">Clear</button>
+                    <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Download PDF</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Right: Live Preview -->
+        <div class="preview-panel">
+            <div class="a4-page" id="previewPage">
+                <div class="doc-content" id="previewContent">
+                    <!-- Live Content Rendered Here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Configuration & Data Models ---
+        const docTypes = [
+            { id: 'cv', name: 'Curriculum Vitae', icon: '👤' },
+            { id: 'cover_letter', name: 'Cover Letter', icon: '✉️' },
+            { id: 'invoice', name: 'Invoice / Facture', icon: '🧾' },
+            { id: 'resignation', name: 'Resignation Letter', icon: '🚪' },
+            { id: 'contract_work', name: 'Employment Contract', icon: '🤝' },
+            { id: 'rental_lease', name: 'Rental Lease', icon: '🏠' },
+            { id: 'receipt', name: 'Receipt / Quittance', icon: '✅' },
+            { id: 'attestation', name: 'Attestation', icon: '📜' }
+        ];
+
+        let currentDocType = 'cv';
+
+        // Field Definitions for each document type
+        const schemas = {
+            cv: [
+                { key: 'fullName', label: 'Full Name', type: 'text', placeholder: 'John Doe', ai: true },
+                { key: 'jobTitle', label: 'Target Job Title', type: 'text', placeholder: 'Software Engineer', ai: true },
+                { key: 'contact', label: 'Contact Info (Email | Phone | City)', type: 'text', placeholder: 'john@example.com | +123456789 | New York', ai: false },
+                { key: 'summary', label: 'Professional Summary', type: 'textarea', rows: 3, placeholder: 'Brief overview of your career...', ai: true },
+                { key: 'experience', label: 'Work Experience (Role | Company | Date | Description)', type: 'textarea', rows: 6, placeholder: 'Senior Dev | Tech Corp | 2020-Present\n- Led team of 5...\n- Improved performance by 20%', ai: true },
+                { key: 'education', label: 'Education (Degree | School | Year)', type: 'textarea', rows: 3, placeholder: 'BS Computer Science | MIT | 2019', ai: false },
+                { key: 'skills', label: 'Skills', type: 'text', placeholder: 'JavaScript, Python, Project Management', ai: true }
+            ],
+            cover_letter: [
+                { key: 'senderName', label: 'Your Name', type: 'text', ai: false },
+                { key: 'recipientName', label: 'Hiring Manager Name', type: 'text', ai: false },
+                { key: 'companyName', label: 'Company Name', type: 'text', ai: false },
+                { key: 'position', label: 'Position Applied For', type: 'text', ai: true },
+                { key: 'body', label: 'Letter Body', type: 'textarea', rows: 10, placeholder: 'Dear Hiring Manager,\n\nI am writing to express...', ai: true }
+            ],
+            invoice: [
+                { key: 'invoiceNumber', label: 'Invoice Number', type: 'text', ai: false },
+                { key: 'date', label: 'Date', type: 'date', ai: false },
+                { key: 'clientName', label: 'Client Name', type: 'text', ai: false },
+                { key: 'items', label: 'Items (Description | Qty | Price)', type: 'textarea', rows: 6, placeholder: 'Web Design | 1 | $500\nHosting | 12 | $10', ai: true },
+                { key: 'notes', label: 'Notes / Terms', type: 'textarea', rows: 2, ai: false }
+            ],
+            resignation: [
+                { key: 'managerName', label: 'Manager Name', type: 'text', ai: false },
+                { key: 'companyName', label: 'Company Name', type: 'text', ai: false },
+                { key: 'lastDay', label: 'Last Working Day', type: 'date', ai: false },
+                { key: 'reason', label: 'Reason (Optional)', type: 'text', placeholder: 'Personal reasons / New opportunity', ai: true },
+                { key: 'tone', label: 'Tone', type: 'select', options: ['Professional', 'Grateful', 'Brief'], ai: false }
+            ],
+            contract_work: [
+                { key: 'employer', label: 'Employer Name', type: 'text', ai: false },
+                { key: 'employee', label: 'Employee Name', type: 'text', ai: false },
+                { key: 'role', label: 'Job Role', type: 'text', ai: true },
+                { key: 'salary', label: 'Salary', type: 'text', ai: false },
+                { key: 'startDate', label: 'Start Date', type: 'date', ai: false },
+                { key: 'terms', label: 'Key Terms', type: 'textarea', rows: 5, ai: true }
+            ],
+            rental_lease: [
+                { key: 'landlord', label: 'Landlord Name', type: 'text', ai: false },
+                { key: 'tenant', label: 'Tenant Name', type: 'text', ai: false },
+                { key: 'address', label: 'Property Address', type: 'text', ai: false },
+                { key: 'rentAmount', label: 'Monthly Rent', type: 'text', ai: false },
+                { key: 'duration', label: 'Lease Duration', type: 'text', ai: false }
+            ],
+            receipt: [
+                { key: 'receiptNo', label: 'Receipt Number', type: 'text', ai: false },
+                { key: 'payer', label: 'Received From', type: 'text', ai: false },
+                { key: 'amount', label: 'Amount', type: 'text', ai: false },
+                { key: 'forWhat', label: 'For Payment Of', type: 'text', ai: false },
+                { key: 'date', label: 'Date', type: 'date', ai: false }
+            ],
+            attestation: [
+                { key: 'entityName', label: 'Organization Name', type: 'text', ai: false },
+                { key: 'subjectName', label: 'Subject Name', type: 'text', ai: false },
+                { key: 'statement', label: 'Statement Content', type: 'textarea', rows: 5, ai: true },
+                { key: 'date', label: 'Date', type: 'date', ai: false }
+            ]
+        };
+
+        // --- Core Logic ---
+
+        function init() {
+            renderSidebar();
+            loadDocument('cv');
+        }
+
+        function renderSidebar() {
+            const list = document.getElementById('docList');
+            list.innerHTML = docTypes.map(doc => `
+                <div class="doc-item ${doc.id === currentDocType ? 'active' : ''}" 
+                     onclick="loadDocument('${doc.id}')">
+                    <span class="doc-icon">${doc.icon}</span>
+                    ${doc.name}
+                </div>
+            `).join('');
+        }
+
+        function loadDocument(type) {
+            currentDocType = type;
+            const config = docTypes.find(d => d.id === type);
+            document.getElementById('formTitle').innerText = config.name;
+            renderSidebar();
+            renderForm();
+            updatePreview(); // Clear or show default
+        }
+
+        function renderForm() {
+            const container = document.getElementById('formFields');
+            const fields = schemas[currentDocType];
+            
+            container.innerHTML = fields.map(field => {
+                let inputHtml = '';
+                const aiBtn = field.ai ? `<button type="button" class="ai-btn" onclick="generateAI('${field.key}', '${field.type}')">✨ AI Write</button>` : '';
+                
+                if (field.type === 'textarea') {
+                    inputHtml = `<textarea id="${field.key}" rows="${field.rows || 3}" placeholder="${field.placeholder || ''}" oninput="updatePreview()"></textarea>`;
+                } else if (field.type === 'select') {
+                    inputHtml = `<select id="${field.key}" onchange="updatePreview()">
+                        ${field.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                    </select>`;
+                } else {
+                    inputHtml = `<input type="${field.type}" id="${field.key}" placeholder="${field.placeholder || ''}" oninput="updatePreview()">`;
+                }
+
+                return `
+                    <div class="form-section">
+                        <label class="section-label">${field.label}</label>
+                        <div class="input-group">
+                            ${inputHtml}
+                            ${aiBtn}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getValue(key) {
+            const el = document.getElementById(key);
+            return el ? el.value : '';
+        }
+
+        function setValue(key, value) {
+            const el = document.getElementById(key);
+            if (el) {
+                el.value = value;
+                updatePreview();
+            }
+        }
+
+        // --- AI Simulation Logic ---
+        async function generateAI(key, type) {
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.innerText = '⏳ Writing...';
+            btn.disabled = true;
+
+            // Simulate AI delay
+            await new Promise(r => setTimeout(r, 800));
+
+            let suggestion = '';
+            const jobContext = getValue('jobTitle') || getValue('position') || getValue('role') || 'Professional';
+            
+            if (key === 'summary') {
+                suggestion = `Results-oriented ${jobContext} with over 5 years of experience in driving growth and optimizing workflows. Proven track record of leading cross-functional teams and delivering projects under budget. Skilled in strategic planning and problem-solving.`;
+            } else if (key === 'experience') {
+                suggestion = `${jobContext} | ABC Corp | 2021-Present\n- Spearheaded a new initiative that increased revenue by 15%.\n- Collaborated with engineering teams to reduce latency by 20%.\n- Mentored junior staff and conducted weekly training sessions.\n\nJunior ${jobContext} | XYZ Inc | 2018-2021\n- Assisted in the development of core product features.\n- Managed client communications and resolved support tickets efficiently.`;
+            } else if (key === 'skills') {
+                suggestion = `Strategic Planning, Team Leadership, Data Analysis, Project Management (Agile/Scrum), Advanced Excel, Public Speaking, Conflict Resolution`;
+            } else if (key === 'body') {
+                suggestion = `Dear Hiring Manager,\n\nI am writing to enthusiastically apply for the ${jobContext} position at your company. With my background in [Field] and passion for innovation, I am confident in my ability to contribute effectively to your team.\n\nIn my previous role, I successfully [Major Achievement]. I am eager to bring this same dedication and expertise to your organization.\n\nThank you for considering my application.\n\nSincerely,\n[Your Name]`;
+            } else if (key === 'terms' || key === 'statement') {
+                suggestion = `1. The employee/subject agrees to adhere to all company policies.\n2. Confidentiality must be maintained regarding all proprietary information.\n3. This agreement is effective as of the start date and continues until terminated by either party with 30 days notice.`;
+            } else if (key === 'reason') {
+                suggestion = `I have decided to move on to a new opportunity that aligns with my long-term career goals. I want to ensure a smooth transition during my notice period.`;
+            } else if (key === 'items') {
+                suggestion = `Consulting Services (10 hrs) | 1 | $150.00\nSoftware License (Annual) | 1 | $299.00\nMaintenance Support | 1 | $50.00`;
+            } else {
+                suggestion = `Generated content for ${key} based on context: ${jobContext}. Please edit as needed.`;
+            }
+
+            // Typewriter effect
+            const target = document.getElementById(key);
+            target.value = '';
+            let i = 0;
+            const speed = 10; 
+            function typeWriter() {
+                if (i < suggestion.length) {
+                    target.value += suggestion.charAt(i);
+                    i++;
+                    setTimeout(typeWriter, speed);
+                    updatePreview();
+                } else {
+                    btn.innerText = originalText;
+                    btn.disabled = false;
+                }
+            }
+            typeWriter();
+        }
+
+        function clearForm() {
+            if(confirm('Clear all fields?')) {
+                const inputs = document.querySelectorAll('#documentForm input, #documentForm textarea');
+                inputs.forEach(i => i.value = '');
+                updatePreview();
+            }
+        }
+
+        // --- Rendering Logic (The "Wizard" Preview) ---
+
+        function updatePreview() {
+            const container = document.getElementById('previewContent');
+            let html = '';
+
+            if (currentDocType === 'cv') {
+                const name = getValue('fullName') || 'Your Name';
+                const title = getValue('jobTitle') || 'Professional Title';
+                const contact = getValue('contact').replace(/\|/g, ' • ');
+                const summary = getValue('summary');
+                const exp = getValue('experience');
+                const edu = getValue('education');
+                const skills = getValue('skills');
+
+                html = `
+                    <div class="cv-header">
+                        <div class="cv-name">${name}</div>
+                        <div class="cv-contact">${title} | ${contact}</div>
+                    </div>
+                    ${summary ? `<div><div class="cv-section-title">Profile</div><div class="cv-desc">${summary}</div></div>` : ''}
+                    ${exp ? `<div><div class="cv-section-title">Experience</div><div class="cv-desc">${exp.replace(/\n/g, '<br>')}</div></div>` : ''}
+                    ${edu ? `<div><div class="cv-section-title">Education</div><div class="cv-desc">${edu.replace(/\n/g, '<br>')}</div></div>` : ''}
+                    ${skills ? `<div><div class="cv-section-title">Skills</div><div class="cv-desc">${skills}</div></div>` : ''}
+                `;
+            } 
+            else if (currentDocType === 'cover_letter' || currentDocType === 'resignation') {
+                const sender = getValue('senderName') || getValue('fullName') || '[Your Name]';
+                const recipient = getValue('recipientName') || getValue('managerName') || '[Recipient Name]';
+                const company = getValue('companyName') || '[Company]';
+                const date = new Date().toLocaleDateString();
+                const body = getValue('body') || getValue('reason') || '[Letter Content]';
+                const position = getValue('position') || getValue('role') || '';
+
+                html = `
+                    <div style="margin-bottom: 40px;">
+                        <strong>${sender}</strong><br>
+                        [Your Address]<br>
+                        [Your Contact Info]
+                    </div>
+                    <div style="margin-bottom: 20px;">${date}</div>
+                    <div style="margin-bottom: 30px;">
+                        ${recipient}<br>
+                        ${company}
+                    </div>
+                    <div style="margin-bottom: 20px;"><strong>Re: ${position || 'Application / Resignation'}</strong></div>
+                    <div class="letter-body">${body}</div>
+                    <div class="letter-signature">
+                        Sincerely,<br><br>
+                        ${sender}
+                    </div>
+                `;
+            }
+            else if (currentDocType === 'invoice') {
+                const invNo = getValue('invoiceNumber') || 'INV-001';
+                const date = getValue('date') || new Date().toISOString().split('T')[0];
+                const client = getValue('clientName') || 'Client Name';
+                const itemsRaw = getValue('items');
+                const notes = getValue('notes');
+
+                // Parse items roughly
+                let rows = '';
+                let total = 0;
+                if(itemsRaw) {
+                    itemsRaw.split('\n').forEach(line => {
+                        const parts = line.split('|');
+                        if(parts.length >= 3) {
+                            const desc = parts[0].trim();
+                            const qty = parseFloat(parts[1]) || 1;
+                            const price = parseFloat(parts[2]) || 0;
+                            const sum = qty * price;
+                            total += sum;
+                            rows += `<tr><td>${desc}</td><td>${qty}</td><td>$${price.toFixed(2)}</td><td>$${sum.toFixed(2)}</td></tr>`;
+                        }
+                    });
+                }
+
+                html = `
+                    <div style="display:flex; justify-content:space-between; margin-bottom:40px; border-bottom:2px solid #333; padding-bottom:20px;">
+                        <div><h1 style="font-size:24pt;">INVOICE</h1><div>#${invNo}</div></div>
+                        <div style="text-align:right;"><strong>Date:</strong> ${date}<br><strong>To:</strong> ${client}</div>
+                    </div>
+                    <table class="invoice-table">
+                        <thead><tr><th>Description</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+                        <tbody>${rows || '<tr><td colspan="4">No items added yet.</td></tr>'}</tbody>
+                    </table>
+                    <div class="invoice-total">Total Due: $${total.toFixed(2)}</div>
+                    ${notes ? `<div style="margin-top:30px; font-size:0.9em; color:#666;">Notes: ${notes}</div>` : ''}
+                `;
+            }
+            else if (['contract_work', 'rental_lease', 'attestation'].includes(currentDocType)) {
+                // Generic Contract/Agreement Layout
+                const title = currentDocType === 'contract_work' ? 'EMPLOYMENT AGREEMENT' : 
+                              currentDocType === 'rental_lease' ? 'LEASE AGREEMENT' : 'ATTESTATION';
+                
+                const f1 = Object.keys(schemas[currentDocType])[0];
+                const f2 = Object.keys(schemas[currentDocType])[1];
+                const val1 = getValue(f1) || '[Party A]';
+                const val2 = getValue(f2) || '[Party B]';
+                
+                let bodyText = '';
+                if(currentDocType === 'contract_work') {
+                    bodyText = `This agreement is made between <strong>${val1}</strong> (Employer) and <strong>${val2}</strong> (Employee). The Employee is hired for the role of ${getValue('role') || '...'}. Salary: ${getValue('salary') || '...'}. Start Date: ${getValue('startDate') || '...'}. \n\nTerms:\n${getValue('terms') || '...'}`;
+                } else if (currentDocType === 'rental_lease') {
+                    bodyText = `This lease is between <strong>${val1}</strong> (Landlord) and <strong>${val2}</strong> (Tenant) for the property at ${getValue('address') || '...'}. Monthly Rent: ${getValue('rentAmount') || '...'}. Duration: ${getValue('duration') || '...'}.`;
+                } else {
+                    bodyText = `This is to certify that <strong>${val2}</strong> is associated with <strong>${val1}</strong>. \n\n${getValue('statement') || 'Statement details here...'}`;
+                }
+
+                html = `
+                    <h2 style="text-align:center; margin-bottom:30px; text-decoration:underline;">${title}</h2>
+                    <div class="letter-body" style="font-size:11pt;">
+                        ${bodyText.replace(/\n/g, '<br><br>')}
+                    </div>
+                    <div style="display:flex; justify-content:space-between; margin-top:60px;">
+                        <div style="border-top:1px solid #000; width:40%; padding-top:10px;">Signature (Party A)</div>
+                        <div style="border-top:1px solid #000; width:40%; padding-top:10px;">Signature (Party B)</div>
+                    </div>
+                `;
+            }
+            else if (currentDocType === 'receipt') {
+                html = `
+                    <div style="text-align:center; margin-bottom:30px;"><h1>RECEIPT</h1></div>
+                    <div style="border:2px solid #333; padding:20px;">
+                        <p><strong>Receipt No:</strong> ${getValue('receiptNo') || '---'}</p>
+                        <p><strong>Date:</strong> ${getValue('date') || '---'}</p>
+                        <p><strong>Received From:</strong> ${getValue('payer') || '---'}</p>
+                        <p><strong>Amount:</strong> ${getValue('amount') || '---'}</p>
+                        <p><strong>For Payment Of:</strong> ${getValue('forWhat') || '---'}</p>
+                        <div style="margin-top:40px; text-align:right;">
+                            <div style="border-top:1px solid #000; display:inline-block; padding:5px 20px;">Authorized Signature</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html || '<div style="color:#999; text-align:center; margin-top:50px;">Start typing to see preview...</div>';
+        }
+
+        // Initialize App
+        init();
+
+    </script>
+</body>
 </html>

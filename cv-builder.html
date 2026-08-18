@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered CV Builder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .editor-panel, .preview-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            margin: 20px 0 15px;
+            font-size: 1.3em;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 5px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button.secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        button.ai-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .ai-suggestion {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-top: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .ai-suggestion.active {
+            display: block;
+        }
+
+        .ai-suggestion p {
+            margin-bottom: 10px;
+            color: #856404;
+        }
+
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .skill-tag {
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .skill-tag span {
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #cv-preview {
+            background: #fafafa;
+            padding: 40px;
+            border-radius: 10px;
+            min-height: 500px;
+        }
+
+        .cv-header {
+            text-align: center;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+
+        .cv-name {
+            font-size: 2em;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .cv-contact {
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .cv-section {
+            margin-bottom: 25px;
+        }
+
+        .cv-section-title {
+            color: #667eea;
+            font-size: 1.3em;
+            font-weight: bold;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+
+        .cv-item {
+            margin-bottom: 15px;
+        }
+
+        .cv-item-title {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .cv-item-subtitle {
+            color: #666;
+            font-style: italic;
+        }
+
+        .cv-item-date {
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .template-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .template-option {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .template-option:hover, .template-option.active {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Editor Panel -->
+        <div class="editor-panel">
+            <h1>🚀 AI CV Builder</h1>
+            <p style="text-align: center; color: #666; margin-bottom: 20px;">Create a professional CV in minutes with AI assistance</p>
+
+            <div class="template-selector">
+                <div class="template-option active" onclick="selectTemplate('modern')">Modern</div>
+                <div class="template-option" onclick="selectTemplate('classic')">Classic</div>
+                <div class="template-option" onclick="selectTemplate('creative')">Creative</div>
+            </div>
+
+            <div class="section">
+                <label>Full Name *</label>
+                <input type="text" id="fullName" placeholder="John Doe" oninput="updatePreview()">
+            </div>
+
+            <div class="section">
+                <label>Professional Title</label>
+                <input type="text" id="jobTitle" placeholder="Software Engineer" oninput="updatePreview()">
+                <button class="ai-btn" onclick="getAISuggestion('title')" style="margin-top: 10px;">
+                    ✨ Get AI Title Suggestions
+                </button>
+                <div id="titleSuggestion" class="ai-suggestion"></div>
+            </div>
+
+            <div class="section">
+                <label>Email *</label>
+                <input type="email" id="email" placeholder="john@example.com" oninput="updatePreview()">
+            </div>
+
+            <div class="section">
+                <label>Phone</label>
+                <input type="tel" id="phone" placeholder="+1 234 567 8900" oninput="updatePreview()">
+            </div>
+
+            <div class="section">
+                <label>Location</label>
+                <input type="text" id="location" placeholder="New York, USA" oninput="updatePreview()">
+            </div>
+
+            <div class="section">
+                <label>LinkedIn / Portfolio URL</label>
+                <input type="url" id="linkedin" placeholder="https://linkedin.com/in/johndoe" oninput="updatePreview()">
+            </div>
+
+            <div class="section">
+                <label>Professional Summary</label>
+                <textarea id="summary" placeholder="Brief overview of your experience and career goals..." oninput="updatePreview()"></textarea>
+                <button class="ai-btn" onclick="getAISuggestion('summary')" style="margin-top: 10px;">
+                    ✨ Generate AI Summary
+                </button>
+                <div id="summarySuggestion" class="ai-suggestion"></div>
+            </div>
+
+            <div class="section">
+                <label>Skills (comma-separated)</label>
+                <input type="text" id="skills" placeholder="JavaScript, Python, React, Node.js" oninput="updatePreview()">
+                <button class="ai-btn" onclick="getAISuggestion('skills')" style="margin-top: 10px;">
+                    ✨ Get AI Skill Recommendations
+                </button>
+                <div id="skillsSuggestion" class="ai-suggestion"></div>
+                <div class="skill-tags" id="skillTags"></div>
+            </div>
+
+            <h2>Work Experience</h2>
+            <div id="experience-container">
+                <div class="experience-item section">
+                    <label>Job Title</label>
+                    <input type="text" class="exp-title" placeholder="Senior Developer" oninput="updatePreview()">
+                    
+                    <label>Company</label>
+                    <input type="text" class="exp-company" placeholder="Tech Corp" oninput="updatePreview()">
+                    
+                    <label>Duration</label>
+                    <input type="text" class="exp-duration" placeholder="2020 - Present" oninput="updatePreview()">
+                    
+                    <label>Description</label>
+                    <textarea class="exp-description" placeholder="Describe your responsibilities and achievements..." oninput="updatePreview()"></textarea>
+                    
+                    <button class="ai-btn" onclick="getAISuggestion('experience', this)" style="margin-top: 10px;">
+                        ✨ Improve with AI
+                    </button>
+                    <div class="ai-suggestion exp-suggestion"></div>
+                </div>
+            </div>
+            <button onclick="addExperience()" class="secondary">+ Add Another Position</button>
+
+            <h2>Education</h2>
+            <div id="education-container">
+                <div class="education-item section">
+                    <label>Degree</label>
+                    <input type="text" class="edu-degree" placeholder="Bachelor of Science in Computer Science" oninput="updatePreview()">
+                    
+                    <label>Institution</label>
+                    <input type="text" class="edu-institution" placeholder="University Name" oninput="updatePreview()">
+                    
+                    <label>Graduation Year</label>
+                    <input type="text" class="edu-year" placeholder="2019" oninput="updatePreview()">
+                </div>
+            </div>
+            <button onclick="addEducation()" class="secondary">+ Add Another Education</button>
+
+            <div class="action-buttons">
+                <button onclick="downloadPDF()">📄 Download PDF</button>
+                <button onclick="saveToLocal()">💾 Save Progress</button>
+                <button onclick="loadFromLocal()" class="secondary">📂 Load Saved</button>
+                <button onclick="clearAll()" class="secondary" style="background: #ff6b6b;">🗑️ Clear All</button>
+            </div>
+        </div>
+
+        <!-- Preview Panel -->
+        <div class="preview-panel">
+            <h1>CPreview</h1>
+            <div id="cv-preview">
+                <div class="cv-header">
+                    <div class="cv-name" id="preview-name">Your Name</div>
+                    <div class="cv-contact" id="preview-contact">
+                        <span id="preview-email"></span> | 
+                        <span id="preview-phone"></span> | 
+                        <span id="preview-location"></span>
+                    </div>
+                    <div id="preview-linkedin" style="margin-top: 5px;"></div>
+                </div>
+
+                <div class="cv-section">
+                    <div class="cv-section-title">Professional Summary</div>
+                    <div id="preview-summary">Your professional summary will appear here...</div>
+                </div>
+
+                <div class="cv-section">
+                    <div class="cv-section-title">Skills</div>
+                    <div id="preview-skills" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
+                </div>
+
+                <div class="cv-section">
+                    <div class="cv-section-title">Work Experience</div>
+                    <div id="preview-experience"></div>
+                </div>
+
+                <div class="cv-section">
+                    <div class="cv-section-title">Education</div>
+                    <div id="preview-education"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        // AI Suggestions Database (Simulated AI)
+        const aiSuggestions = {
+            titles: {
+                'developer': ['Full Stack Developer', 'Senior Software Engineer', 'Lead Developer', 'Technical Architect'],
+                'designer': ['UX/UI Designer', 'Product Designer', 'Creative Director', 'Visual Designer'],
+                'manager': ['Project Manager', 'Product Manager', 'Team Lead', 'Operations Manager'],
+                'marketing': ['Marketing Specialist', 'Digital Marketing Manager', 'Content Strategist', 'Brand Manager']
+            },
+            summaries: {
+                'developer': 'Results-driven software developer with expertise in building scalable web applications. Passionate about clean code, user experience, and continuous learning. Proven track record of delivering high-quality solutions in agile environments.',
+                'designer': 'Creative designer with a keen eye for detail and user-centered design principles. Experienced in creating intuitive interfaces that drive engagement and conversion. Skilled in translating complex requirements into elegant visual solutions.',
+                'manager': 'Strategic leader with proven ability to drive team performance and deliver projects on time. Expert in stakeholder management, process optimization, and fostering collaborative work environments. Committed to achieving business objectives through effective team leadership.'
+            },
+            skills: {
+                'developer': ['JavaScript', 'Python', 'React', 'Node.js', 'TypeScript', 'AWS', 'Docker', 'GraphQL'],
+                'designer': ['Figma', 'Adobe XD', 'Sketch', 'Prototyping', 'User Research', 'Wireframing', 'Design Systems'],
+                'manager': ['Agile', 'Scrum', 'Project Planning', 'Team Leadership', 'Stakeholder Management', 'Risk Assessment']
+            }
+        };
+
+        let currentTemplate = 'modern';
+
+        function selectTemplate(template) {
+            currentTemplate = template;
+            document.querySelectorAll('.template-option').forEach(opt => opt.classList.remove('active'));
+            event.target.classList.add('active');
+            updatePreview();
+        }
+
+        function updatePreview() {
+            // Personal Info
+            document.getElementById('preview-name').textContent = document.getElementById('fullName').value || 'Your Name';
+            document.getElementById('preview-email').textContent = document.getElementById('email').value;
+            document.getElementById('preview-phone').textContent = document.getElementById('phone').value;
+            document.getElementById('preview-location').textContent = document.getElementById('location').value;
+            document.getElementById('preview-linkedin').textContent = document.getElementById('linkedin').value;
+
+            // Summary
+            document.getElementById('preview-summary').textContent = document.getElementById('summary').value || 'Your professional summary will appear here...';
+
+            // Skills
+            const skillsInput = document.getElementById('skills').value;
+            const skills = skillsInput.split(',').map(s => s.trim()).filter(s => s);
+            const skillsContainer = document.getElementById('preview-skills');
+            skillsContainer.innerHTML = skills.map(skill => 
+                `<span style="background: #667eea; color: white; padding: 5px 12px; border-radius: 20px; font-size: 13px;">${skill}</span>`
+            ).join('');
+
+            // Experience
+            const expContainer = document.getElementById('preview-experience');
+            const expItems = document.querySelectorAll('.experience-item');
+            expContainer.innerHTML = Array.from(expItems).map(item => {
+                const title = item.querySelector('.exp-title').value;
+                const company = item.querySelector('.exp-company').value;
+                const duration = item.querySelector('.exp-duration').value;
+                const description = item.querySelector('.exp-description').value;
+                
+                if (!title && !company) return '';
+                
+                return `
+                    <div class="cv-item">
+                        <div class="cv-item-title">${title || 'Job Title'}</div>
+                        <div class="cv-item-subtitle">${company || 'Company'} | ${duration || 'Duration'}</div>
+                        <div style="margin-top: 8px; color: #555;">${description || 'Description'}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Education
+            const eduContainer = document.getElementById('preview-education');
+            const eduItems = document.querySelectorAll('.education-item');
+            eduContainer.innerHTML = Array.from(eduItems).map(item => {
+                const degree = item.querySelector('.edu-degree').value;
+                const institution = item.querySelector('.edu-institution').value;
+                const year = item.querySelector('.edu-year').value;
+                
+                if (!degree && !institution) return '';
+                
+                return `
+                    <div class="cv-item">
+                        <div class="cv-item-title">${degree || 'Degree'}</div>
+                        <div class="cv-item-subtitle">${institution || 'Institution'} | ${year || 'Year'}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function getAISuggestion(type, btnElement = null) {
+            const suggestionDiv = btnElement ? 
+                btnElement.nextElementSibling : 
+                document.getElementById(`${type}Suggestion`);
+            
+            suggestionDiv.classList.add('active');
+            suggestionDiv.innerHTML = '<span class="loading"></span> Generating AI suggestions...';
+
+            // Simulate AI processing
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            if (type === 'title') {
+                const jobTitle = document.getElementById('jobTitle').value.toLowerCase();
+                let suggestions = [];
+                
+                for (const [key, values] of Object.entries(aiSuggestions.titles)) {
+                    if (jobTitle.includes(key)) {
+                        suggestions = values;
+                        break;
+                    }
+                }
+                
+                if (suggestions.length === 0) {
+                    suggestions = ['Professional Specialist', 'Senior Expert', 'Team Lead', 'Consultant'];
+                }
+
+                suggestionDiv.innerHTML = `
+                    <p><strong>AI Suggestions:</strong></p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        ${suggestions.map(s => 
+                            `<button onclick="document.getElementById('jobTitle').value='${s}'; updatePreview();" 
+                             style="background: #667eea; padding: 8px 15px; border-radius: 5px; border: none; color: white; cursor: pointer;">
+                                ${s}
+                            </button>`
+                        ).join('')}
+                    </div>
+                `;
+            }
+            else if (type === 'summary') {
+                const jobTitle = document.getElementById('jobTitle').value.toLowerCase();
+                let summary = aiSuggestions.summaries.developer;
+                
+                for (const [key, value] of Object.entries(aiSuggestions.summaries)) {
+                    if (jobTitle.includes(key)) {
+                        summary = value;
+                        break;
+                    }
+                }
+
+                suggestionDiv.innerHTML = `
+                    <p><strong>AI Generated Summary:</strong></p>
+                    <p>${summary}</p>
+                    <button onclick="document.getElementById('summary').value='${summary.replace(/'/g, "\\'")}'; updatePreview();" 
+                            style="background: #667eea; padding: 8px 15px; border-radius: 5px; border: none; color: white; cursor: pointer;">
+                        Use This Summary
+                    </button>
+                `;
+            }
+            else if (type === 'skills') {
+                const jobTitle = document.getElementById('jobTitle').value.toLowerCase();
+                let skills = aiSuggestions.skills.developer;
+                
+                for (const [key, value] of Object.entries(aiSuggestions.skills)) {
+                    if (jobTitle.includes(key)) {
+                        skills = value;
+                        break;
+                    }
+                }
+
+                suggestionDiv.innerHTML = `
+                    <p><strong>AI Recommended Skills:</strong></p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+                        ${skills.map(s => 
+                            `<button onclick="addSkill('${s}')" 
+                             style="background: #667eea; padding: 8px 15px; border-radius: 5px; border: none; color: white; cursor: pointer;">
+                                + ${s}
+                            </button>`
+                        ).join('')}
+                    </div>
+                `;
+            }
+            else if (type === 'experience') {
+                const improvements = [
+                    "• Led cross-functional teams to deliver projects 20% ahead of schedule",
+                    "• Implemented best practices that reduced bugs by 35%",
+                    "• Mentored junior developers and conducted code reviews",
+                    "• Collaborated with stakeholders to define project requirements",
+                    "• Optimized performance resulting in 40% faster load times"
+                ];
+
+                suggestionDiv.innerHTML = `
+                    <p><strong>AI Improvement Suggestions:</strong></p>
+                    <ul style="margin: 10px 0; color: #856404;">
+                        ${improvements.map(i => `<li>${i}</li>`).join('')}
+                    </ul>
+                    <button onclick="appendImprovement(this)" 
+                            style="background: #667eea; padding: 8px 15px; border-radius: 5px; border: none; color: white; cursor: pointer;">
+                        Add to Description
+                    </button>
+                `;
+            }
+        }
+
+        function addSkill(skill) {
+            const currentSkills = document.getElementById('skills').value;
+            if (!currentSkills.includes(skill)) {
+                document.getElementById('skills').value = currentSkills ? 
+                    `${currentSkills}, ${skill}` : skill;
+                updatePreview();
+            }
+        }
+
+        function appendImprovement(btn) {
+            const textarea = btn.parentElement.previousElementSibling.previousElementSibling;
+            const improvements = [
+                "Led cross-functional teams to deliver projects 20% ahead of schedule. ",
+                "Implemented best practices that reduced bugs by 35%. ",
+                "Mentored junior developers and conducted code reviews. ",
+                "Collaborated with stakeholders to define project requirements. ",
+                "Optimized performance resulting in 40% faster load times. "
+            ];
+            const randomImprovement = improvements[Math.floor(Math.random() * improvements.length)];
+            textarea.value += randomImprovement;
+            updatePreview();
+        }
+
+        function addExperience() {
+            const container = document.getElementById('experience-container');
+            const newItem = document.createElement('div');
+            newItem.className = 'experience-item section';
+            newItem.innerHTML = `
+                <label>Job Title</label>
+                <input type="text" class="exp-title" placeholder="Senior Developer" oninput="updatePreview()">
+                
+                <label>Company</label>
+                <input type="text" class="exp-company" placeholder="Tech Corp" oninput="updatePreview()">
+                
+                <label>Duration</label>
+                <input type="text" class="exp-duration" placeholder="2020 - Present" oninput="updatePreview()">
+                
+                <label>Description</label>
+                <textarea class="exp-description" placeholder="Describe your responsibilities and achievements..." oninput="updatePreview()"></textarea>
+                
+                <button class="ai-btn" onclick="getAISuggestion('experience', this)" style="margin-top: 10px;">
+                    ✨ Improve with AI
+                </button>
+                <div class="ai-suggestion exp-suggestion"></div>
+                <button onclick="this.parentElement.remove(); updatePreview();" 
+                        style="background: #ff6b6b; margin-top: 10px;">Remove</button>
+            `;
+            container.appendChild(newItem);
+        }
+
+        function addEducation() {
+            const container = document.getElementById('education-container');
+            const newItem = document.createElement('div');
+            newItem.className = 'education-item section';
+            newItem.innerHTML = `
+                <label>Degree</label>
+                <input type="text" class="edu-degree" placeholder="Bachelor of Science in Computer Science" oninput="updatePreview()">
+                
+                <label>Institution</label>
+                <input type="text" class="edu-institution" placeholder="University Name" oninput="updatePreview()">
+                
+                <label>Graduation Year</label>
+                <input type="text" class="edu-year" placeholder="2019" oninput="updatePreview()">
+                
+                <button onclick="this.parentElement.remove(); updatePreview();" 
+                        style="background: #ff6b6b; margin-top: 10px;">Remove</button>
+            `;
+            container.appendChild(newItem);
+        }
+
+        function downloadPDF() {
+            const element = document.getElementById('cv-preview');
+            const name = document.getElementById('fullName').value || 'CV';
+            
+            html2pdf().from(element).save(`${name}_CV.pdf`);
+        }
+
+        function saveToLocal() {
+            const data = {
+                fullName: document.getElementById('fullName').value,
+                jobTitle: document.getElementById('jobTitle').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                location: document.getElementById('location').value,
+                linkedin: document.getElementById('linkedin').value,
+                summary: document.getElementById('summary').value,
+                skills: document.getElementById('skills').value
+            };
+            localStorage.setItem('cvData', JSON.stringify(data));
+            alert('CV saved successfully!');
+        }
+
+        function loadFromLocal() {
+            const data = JSON.parse(localStorage.getItem('cvData'));
+            if (data) {
+                document.getElementById('fullName').value = data.fullName || '';
+                document.getElementById('jobTitle').value = data.jobTitle || '';
+                document.getElementById('email').value = data.email || '';
+                document.getElementById('phone').value = data.phone || '';
+                document.getElementById('location').value = data.location || '';
+                document.getElementById('linkedin').value = data.linkedin || '';
+                document.getElementById('summary').value = data.summary || '';
+                document.getElementById('skills').value = data.skills || '';
+                updatePreview();
+                alert('CV loaded successfully!');
+            } else {
+                alert('No saved CV found.');
+            }
+        }
+
+        function clearAll() {
+            if (confirm('Are you sure you want to clear all data?')) {
+                document.querySelectorAll('input, textarea').forEach(input => input.value = '');
+                updatePreview();
+            }
+        }
+
+        // Initialize
+        updatePreview();
+    </script>
+</body>
+</html>
